@@ -1,0 +1,278 @@
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+
+    box-sizing: border-box;
+}
+
+:root {
+    /* layout */
+    --max-width: 1440px;
+
+    /* text color */
+    --color-foggy-day: #E9E3DC;
+    --color-inkwell-inception: #1E1E1E;
+    --color-lucius-lilac: #B3A0CD;
+    --color-ultra-moss: #D1EF53;
+
+    /* background-color */
+    --background-color-inkwell-inception: #1E1E1E;
+    --background-color-lucius-lilac: #B3A0CD;
+    --background-color-ultra-moss: #D1EF53;
+
+    /* drop shadow */
+    --shadow: 8px 8px 0 0 rgb(0 0 0/1.0);
+
+    /* font-family */
+    --font-family-bowlby: "Bowlby One", sans-serif;
+    --font-family-inter: "Inter", sans-serif;
+    --font-family-sofia: "Sofia Sans", sans-serif;
+
+    /* font-size */
+    --font-size14: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+    --font-size18: clamp(0.875rem, 0.8rem + 0.5vw, 1.125rem);
+    --font-size20: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
+    --font-size24: clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem);
+    --font-size30: clamp(1.5rem, 1.2rem + 1.2vw, 1.875rem);
+    --font-size70: clamp(2.5rem, 1.5rem + 4.5vw, 4.375rem);
+    --font-size107: clamp(3.5rem, 2rem + 6.5vw, 6.6875rem);
+
+    /* font-weight */
+    --font-weight-regular: 400;
+    --font-weight-semi-bold: 600;
+    --font-weight-bold: 700;
+
+
+    /* line-height */
+    --line-height88: 0.889;
+    --line-height96: 0.969;
+    --line-height101: 1.019;
+    --line-height139: 1.399;
+    --line-height164: 1.644;
+
+    /* letter-spacing */
+    --letter-spacing: 0;
+    --letter-spacing--2: -0.02em;
+}
+
+/* ========================================= */
+/* Typography Global (@font-face)            */
+/* ========================================= */
+
+@font-face {
+    font-family: "Bowlby One";
+    src: url('../fonts/Bowlby_One/BowlbyOne-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url('../fonts/Inter/Inter-Variable.ttf') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Sofia Sans";
+    src: url('../fonts/Sofia_Sans/static/SofiaSans-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* typography setting adjustment */
+h1 {
+    font-size: var(--font-size107);
+}
+
+h2 {
+    font-size: var(--font-size70);
+}
+
+h3 {
+    font-size: var(--font-size30);
+}
+
+h4 {
+    font-size: var(--font-size20);
+}
+
+h5 {
+    font-family: var(--font-family-inter);
+    font-size: var(--font-size24);
+}
+
+a {
+    font-size: var(--font-size18);
+
+    text-decoration: none;
+
+    border: 2px solid transparent;
+
+    transition: 0.5s ease;
+
+    color: var(--color-foggy-day);
+}
+
+h1,
+h2 {
+    line-height: var(--line-height88);
+}
+
+h1,
+h2,
+h5 {
+    letter-spacing: var(--letter-spacing--2);
+}
+
+h1,
+h2,
+h3,
+h4,
+a {
+    font-family: var(--font-family-bowlby);
+    font-weight: var(--font-weight-regular);
+}
+
+h3,
+h4,
+a {
+    line-height: var(--line-height96);
+}
+
+h5 {
+    line-height: var(--line-height139);
+}
+
+button {
+    border: 2px solid transparent;
+
+    cursor: pointer;
+
+    transition: 0.5s ease-in-out;
+}
+
+/* ========================================= */
+/* Start */
+/* ========================================= */
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+img {
+    display: block;
+
+    max-width: 100%;
+
+    height: auto;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    background-color: var(--background-color-inkwell-inception);
+}
+
+header,
+main,
+footer {
+    padding-inline: clamp(1rem, 5vw, 2.5rem);
+
+    width: 100%;
+    max-width: var(--max-width);
+}
+
+/*================================================================================= */
+/* index.html */
+header,
+nav,
+.nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+header {
+    padding: 36px 0 74px 0;
+}
+
+/* logo */
+.header-logo h3 {
+    color: var(--color-foggy-day);
+}
+
+.header-link-logo h3:hover {
+    transform: scale(1.2);
+}
+
+/* links */
+nav,
+.nav-link {
+    gap: 40px;
+}
+
+nav a {
+    text-transform: uppercase;
+}
+
+.nav-link a {
+    padding-bottom: 5px;
+}
+
+.nav-link-about:hover {
+    border-bottom: 2px solid var(--background-color-lucius-lilac);
+}
+
+.nav-link-menu:hover {
+    border-bottom: 2px solid var(--background-color-ultra-moss);
+}
+
+/* button */
+.nav-button {
+    padding: 22px 27px;
+
+    transition: 0.5s ease-in-out;
+
+    color: var(--color-inkwell-inception);
+    background-color: var(--background-color-lucius-lilac);
+}
+
+.nav-button:hover {
+    border: 2px solid var(--background-color-ultra-moss);
+
+    color: var(--color-ultra-moss);
+    background-color: var(--background-color-inkwell-inception);
+}
+
+/* main */
+main {
+    flex: 1;
+}
+
+main,
+.opening-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* opening text */
+.opening-text h1 {
+    line-height: 1.1;
+    text-align: center;
+
+    color: var(--color-foggy-day);
+}
