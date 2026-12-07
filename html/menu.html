@@ -50,19 +50,14 @@
     <!-- main -->
     <main>
         <!-- menu-bar -->
-        <section class="menu-bar">
-            <h4>todos</h4>
-            <h4>Clássicos</h4>
-            <h4>Orgânicos</h4>
-            <h4>Vegetarianos</h4>
-            <h4>Vegânos</h4>
-            <h4>Combos</h4>
-            <h4>Bebidas</h4>
-            <h4>Sobremesas</h4>
-        </section>
+        <section class="menu-bar" id="menu-bar" aria-label="Categorias do menu"></section>
 
         <!-- menu-item -->
-        <section class="menu-item"></section>
+        <section class="menu-item" id="menu-items" aria-live="polite">
+            <noscript>
+                <p class="menu-status">Ative o JavaScript para ver o menu.</p>
+            </noscript>
+        </section>
     </main>
 
     <!-- footer -->
@@ -123,5 +118,7 @@
         </section>
     </footer>
 </body>
+
+<script src="../assets/js/script.mjs"></script>
 
 </html>

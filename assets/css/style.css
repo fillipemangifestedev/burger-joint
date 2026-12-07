@@ -601,6 +601,13 @@ main,
     max-width: 292px;
 }
 
+.example-text-badge h4 {
+    text-align: justify;
+    text-transform: uppercase;
+
+    color: var(--color-whisky-sour);
+}
+
 .example-text-badge a {
     color: var(--color-lucius-lilac);
 
@@ -610,7 +617,7 @@ main,
 }
 
 .example-text-badge a:hover {
-    color: var(--color-whisky-sour);
+    color: var(--color-ultra-moss);
 }
 
 /* ========================================= */
@@ -921,3 +928,95 @@ footer {
 /* ========================================= */
 /* menu-item */
 /* ========================================= */
+
+.menu-item {
+    display: grid;
+
+    gap: 20px;
+    padding: 100px 0;
+}
+
+.menu-item {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.menu-grid {
+    background-color: var(--background-color-foggy-day);
+}
+
+.menu-grid img {
+    width: 100%;
+    height: auto;
+
+    object-fit: cover;
+}
+
+.menu-text,
+.menu-price {
+    display: flex;
+}
+
+.menu-price span {
+    color: red;
+}
+
+.menu-text {
+    align-items: center;
+    flex-direction: column;
+
+    gap: 15px;
+    padding: 20px 10px;
+}
+
+.menu-price {
+    align-items: center;
+
+    gap: 10px;
+}
+
+.menu-button button {
+    text-transform: uppercase;
+
+    padding: 10px 15px;
+
+    width: 220px;
+
+    border-radius: 20px;
+
+    color: var(--color-ultra-moss);
+
+    background-color: var(--background-color-inkwell-inception);
+
+    transition: color 0.5s ease-in-out;
+}
+
+.menu-button button:hover {
+    color: var(--color-inkwell-inception);
+
+    background-color: var(--background-color-whisky-sour);
+}
+
+/* menu dinâmico (menu.js) */
+.menu-bar h4.active {
+    border-bottom: 2px solid var(--color-ultra-moss);
+
+    color: var(--color-whisky-sour);
+}
+
+.menu-bar h4:focus-visible {
+    outline: 2px solid var(--color-whisky-sour);
+    outline-offset: 4px;
+}
+
+.menu-price h3 {
+    text-transform: uppercase;
+}
+
+.menu-status {
+    grid-column: 1 / -1;
+
+    text-align: center;
+
+    color: var(--color-foggy-day);
+    font-family: var(--font-family-inter);
+}

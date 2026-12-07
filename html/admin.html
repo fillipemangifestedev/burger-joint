@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="BURGUR, a lanchonete de hambúrguer orgânico favorita de Nova York. Peça online ou venha nos visitar hoje.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#1E1E1E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Sofia+Sans:ital,wght@0,1..1000;1,1..1000&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/admin.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+
+    <title>BURGUR - Admin</title>
+
+    <link rel="icon" type="image/svg+xml" href="../assets/img/logo/favicon/favicon.svg">
+    <link rel="icon" type="image/x-icon" href="../assets/img/logo/favicon/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/logo/favicon/favicon-32x32.png">
+    <link rel="apple-touch-icon" href="../assets/img/logo/favicon/apple-touch-icon.png">
+</head>
+
+<body>
+    <h1>BURGUR</h1>
+
+    <p>Entre com o usuário admin e clique em enviar para criar as categorias e os produtos no Firestore.
+        Documentos que <strong>já existem são pulados</strong> (não sobrescreve edições). Depois de usar,
+        <strong>apague este arquivo</strong> do site publicado.
+    </p>
+
+    <div id="login-box">
+        <input type="email" id="email-input" placeholder="E-mail do admin" autocomplete="username">
+
+        <input type="password" id="senha-input" placeholder="Senha" autocomplete="current-password">
+
+        <button id="login-btn" type="button">Entrar</button>
+
+        <span id="login-error">E-mail ou senha inválidos.</span>
+    </div>
+
+    <button id="btn" type="button" disabled>Enviar menu ao Firebase</button>
+
+    <div id="log">
+        <span class="info">Faça login para habilitar o envio.</span>
+    </div>
+</body>
+
+<script src="../assets/js/script.mjs"></script>
+<script src="../assets/js/admin.mjs" type="module"></script>
+
+</html>
