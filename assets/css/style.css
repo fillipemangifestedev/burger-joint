@@ -886,3 +886,38 @@ footer {
         transition-duration: 0.01ms;
     }
 }
+
+/*================================================================================= */
+/* menu.html */
+
+/* ========================================= */
+/* menu-bar */
+/* ========================================= */
+
+.menu-bar {
+    display: flex;
+
+    text-transform: uppercase;
+
+    gap: 10px;
+}
+
+.menu-bar h4 {
+    border-bottom: 2px solid transparent;
+
+    color: var(--color-foggy-day);
+
+    cursor: pointer;
+
+    transition: color 0.5s ease-out;
+}
+
+.menu-bar h4:hover {
+    border-bottom: 2px solid var(--color-ultra-moss);
+
+    color: var(--color-whisky-sour);
+}
+
+/* ========================================= */
+/* menu-item */
+/* ========================================= */
