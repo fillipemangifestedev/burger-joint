@@ -1,146 +1,279 @@
- * {
-     margin: 0;
+/* ================================================
+ ADMIN (html/admin.html) - CSS independente do site
+   ================================================ */
 
-     padding: 0;
+* {
+    margin: 0;
+    padding: 0;
 
-     box-sizing: border-box;
- }
+    box-sizing: border-box;
+}
 
- body {
-     display: flex;
-     flex-direction: column;
-     align-items: center;
-     justify-content: center;
+[hidden] {
+    display: none !important;
+}
 
-     font-family: 'Segoe UI', sans-serif;
+body {
+    font-family: 'Segoe UI', sans-serif;
 
-     padding: 24px;
+    padding: 24px;
 
-     min-height: 100vh;
+    min-height: 100vh;
 
-     color: #e9e3dc;
+    color: #e9e3dc;
 
-     background: #1e1e1e;
- }
+    background: #1e1e1e;
+}
 
- h1 {
-     font-size: 1.4rem;
+.admin {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 
-     margin-bottom: 8px;
+    margin-inline: auto;
 
-     color: #d1ef53;
- }
+    width: 100%;
+    max-width: 880px;
+}
 
- p {
-     text-align: center;
+h1 {
+    font-size: 1.4rem;
 
-     font-size: .9rem;
+    color: #d1ef53;
+}
 
-     margin-bottom: 24px;
+h2 {
+    font-size: 1.05rem;
 
-     max-width: 520px;
+    margin-bottom: 12px;
 
-     color: #aaa;
- }
+    color: #d1ef53;
+}
 
- code {
-     color: #f2a33a;
- }
+p {
+    font-size: .9rem;
 
- button {
-     font-size: 1rem;
-     font-weight: 700;
+    margin-bottom: 12px;
 
-     padding: 14px 36px;
+    color: #aaa;
+}
 
-     border: none;
-     border-radius: 8px;
+code {
+    word-break: break-all;
 
-     color: #1e1e1e;
+    color: #f2a33a;
+}
 
-     background: #d1ef53;
+.card {
+    padding: 20px;
 
-     cursor: pointer;
+    border: 1px solid #333;
+    border-radius: 10px;
 
-     transition: color 0.5s ease-in-out;
- }
+    background: #111;
+}
 
- button:disabled {
-     opacity: .45;
+/* formulários */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
 
-     cursor: not-allowed;
- }
+label,
+legend {
+    font-size: .85rem;
+    font-weight: 600;
 
- #log {
-     font-size: .8rem;
-     font-family: monospace;
+    margin-top: 8px;
+}
 
-     padding: 16px;
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+textarea {
+    font: inherit;
+    font-size: .9rem;
 
-     margin-top: 24px;
+    padding: 12px;
 
-     width: 100%;
-     max-width: 560px;
-     max-height: 360px;
+    width: 100%;
 
-     border: 1px solid #333;
-     border-radius: 8px;
+    border: 1px solid #333;
+    border-radius: 6px;
 
-     background: #111;
+    color: #eee;
 
-     overflow-y: auto;
- }
+    background: #1a1a1a;
+}
 
- .ok {
-     color: #4caf50;
- }
+input:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+    outline: 2px solid #f2a33a;
+    outline-offset: 2px;
+}
 
- .err {
-     color: #f44336;
- }
+fieldset {
+    margin-top: 8px;
 
- .info {
-     color: #90caf9;
- }
+    padding: 12px;
 
- .skip {
-     color: #f2a33a;
- }
+    border: 1px solid #333;
+    border-radius: 6px;
+}
 
- #login-box {
-     display: flex;
-     flex-direction: column;
+#cat-checkboxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+}
 
-     gap: 10px;
+.check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 
-     width: 100%;
-     max-width: 320px;
+    margin-top: 0;
 
-     margin-bottom: 20px;
- }
+    font-weight: 400;
 
- #login-box input {
-     font-size: .9rem;
+    cursor: pointer;
+}
 
-     padding: 12px;
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    align-items: flex-end;
 
-     border: 1px solid #333;
-     border-radius: 6px;
+    margin-top: 8px;
+}
 
-     color: #eee;
+.row>div {
+    flex: 1 1 160px;
+}
 
-     background: #111;
- }
+/* botões */
+button {
+    font-size: 1rem;
+    font-weight: 700;
 
- #login-btn:hover,
- #btn:hover {
-     background-color: #f2a33a;
- }
+    padding: 12px 28px;
 
- #login-error {
-     display: none;
+    border: none;
+    border-radius: 8px;
 
-     font-size: .8rem;
+    color: #1e1e1e;
 
-     color: #f44336;
- }
+    background: #d1ef53;
+
+    cursor: pointer;
+
+    transition: background-color 0.3s ease-in-out;
+}
+
+button:hover:not(:disabled) {
+    background-color: #f2a33a;
+}
+
+button:disabled {
+    opacity: .45;
+
+    cursor: not-allowed;
+}
+
+button.secundario {
+    color: #e9e3dc;
+
+    background: #333;
+}
+
+button.mini {
+    font-size: .8rem;
+
+    padding: 6px 12px;
+}
+
+button.perigo {
+    color: #fff;
+
+    background: #c0392b;
+}
+
+.panel-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 20px;
+
+    font-size: .9rem;
+}
+
+/* tabela */
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    border-collapse: collapse;
+
+    width: 100%;
+    min-width: 560px;
+
+    font-size: .9rem;
+}
+
+th,
+td {
+    padding: 10px 8px;
+
+    text-align: left;
+
+    border-bottom: 1px solid #2a2a2a;
+}
+
+th {
+    color: #aaa;
+}
+
+tr.inativo td:not(:last-child):not(:nth-last-child(2)) {
+    opacity: .5;
+}
+
+.acoes {
+    display: flex;
+    gap: 8px;
+}
+
+/* mensagens */
+#log {
+    position: sticky;
+    bottom: 0;
+}
+
+#log p {
+    padding: 12px 16px;
+    margin: 0;
+
+    border: 1px solid #333;
+    border-radius: 8px;
+
+    background: #111;
+}
+
+.ok {
+    color: #4caf50;
+}
+
+.err {
+    color: #f44336;
+}
+
+.info {
+    color: #90caf9;
+}

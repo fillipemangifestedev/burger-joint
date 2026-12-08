@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function produtoValido() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['nome', 'descricao', 'precoCentavos', 'categorias', 'imagem',
+                               'ordem', 'ativo', 'destaque', 'criadoEm', 'atualizadoEm'])
+          && d.keys().hasAll(['nome', 'descricao', 'precoCentavos', 'categorias', 'imagem',
+                              'ordem', 'ativo'])
+          && d.nome is string && d.nome.size() > 0 && d.nome.size() <= 60
+          && d.descricao is string && d.descricao.size() <= 300
+          && d.precoCentavos is int && d.precoCentavos > 0 && d.precoCentavos <= 1000000
+          && d.categorias is list && d.categorias.size() > 0 && d.categorias.size() <= 5
+          && d.imagem is string && d.imagem.matches('^assets/img/[A-Za-z0-9_./-]+$')
+          && !d.imagem.matches('.*[.][.].*')
+          && d.ordem is int
+          && d.ativo is bool
+          && (!('destaque' in d) || d.destaque is bool);
+    }
+
+    function categoriaValida() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['nome', 'ordem', 'ativo', 'criadoEm', 'atualizadoEm'])
+          && d.keys().hasAll(['nome', 'ordem'])
+          && d.nome is string && d.nome.size() > 0 && d.nome.size() <= 40
+          && d.ordem is int;
+    }
+
+    match /produtos/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin() && produtoValido();
+      allow delete: if isAdmin();
+    }
+
+    match /categorias/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin() && categoriaValida();
+      allow delete: if isAdmin();
+    }
+
+    // Lista de admins: cada usuário só enxerga o próprio documento; ninguém escreve.
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Todo o resto (coleções não listadas acima) fica bloqueado por padrão.
+  }
+}

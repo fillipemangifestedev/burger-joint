@@ -1,42 +1,31 @@
-console.log('Js carregando');
-
-// variables - menu
+// ─── MENU PÚBLICO (html/menu.html) – lê categorias e produtos do Firestore ────────
 import { db, collection, getDocs, query, where } from "./firebase-config.js";
+import { brl, byOrdem, el } from "./utils.js";
 
 const barEl = document.getElementById("menu-bar");
 const itemsEl = document.getElementById("menu-items");
-
-const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
 const imageUrl = (path) => new URL(`../../${path}`, import.meta.url).href;
 
 const state = { categorias: [], produtos: [], ativa: "todos" };
 
-function el(tag, attrs = {}, ...children) {
-    const node = document.createElement(tag);
-    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-    node.append(...children);
-    return node;
-}
-
+/* ---------- renderização ---------- */
 function showStatus(message) {
     itemsEl.replaceChildren(el("p", { class: "menu-status" }, message));
 }
 
-/* ---------- renderização ---------- */
 function renderBar() {
     const tabs = [{ id: "todos", nome: "Todos" }, ...state.categorias];
 
-    barEl.replaceChildren(...tabs.map(({ id, nome }) => {
-        const tab = el("h4", {
+    barEl.replaceChildren(...tabs.map(({ id, nome }) =>
+        el("h4", {
             role: "button",
             tabindex: "0",
             "data-categoria": id,
             "aria-pressed": String(id === state.ativa),
-            class: id === state.ativa ? "active" : ""
-        }, nome);
-        return tab;
-    }));
+            class: id === state.ativa && "active"
+        }, nome)
+    ));
 }
 
 function renderCard(p) {
@@ -71,9 +60,10 @@ function selectCategory(id) {
     state.ativa = id;
     renderBar();
     renderItems();
+    barEl.querySelector(`[data-categoria="${id}"]`)?.focus({ preventScroll: true });
 }
 
-/* ---------- eventos ---------- */
+/* ---------- eventos (delegação: 1 listener para a barra toda) ---------- */
 barEl.addEventListener("click", (e) => {
     const tab = e.target.closest("[data-categoria]");
     if (tab) selectCategory(tab.dataset.categoria);
@@ -85,12 +75,9 @@ barEl.addEventListener("keydown", (e) => {
     if (!tab) return;
     e.preventDefault();
     selectCategory(tab.dataset.categoria);
-    barEl.querySelector(`[data-categoria="${tab.dataset.categoria}"]`)?.focus();
 });
 
 /* ---------- carga dos dados ---------- */
-const byOrdem = (a, b) => (a.ordem ?? 999) - (b.ordem ?? 999) || a.nome.localeCompare(b.nome, "pt-BR");
-
 async function loadMenu() {
     showStatus("Carregando o menu...");
     try {

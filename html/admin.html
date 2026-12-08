@@ -9,15 +9,7 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#1E1E1E">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Sofia+Sans:ital,wght@0,1..1000;1,1..1000&display=swap"
-        rel="stylesheet">
-
-    <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/admin.css">
-    <link rel="stylesheet" href="../assets/css/responsive.css">
 
     <title>BURGUR - Admin</title>
 
@@ -28,31 +20,118 @@
 </head>
 
 <body>
-    <h1>BURGUR</h1>
+    <main class="admin">
+        <h1>BURGUR · Admin</h1>
 
-    <p>Entre com o usuário admin e clique em enviar para criar as categorias e os produtos no Firestore.
-        Documentos que <strong>já existem são pulados</strong> (não sobrescreve edições). Depois de usar,
-        <strong>apague este arquivo</strong> do site publicado.
-    </p>
+        <!-- login -->
+        <section id="login-box" class="card">
+            <h2>Entrar</h2>
 
-    <div id="login-box">
-        <input type="email" id="email-input" placeholder="E-mail do admin" autocomplete="username">
+            <form id="login-form">
+                <label for="email-input">E-mail</label>
+                <input type="email" id="email-input" autocomplete="username" required>
 
-        <input type="password" id="senha-input" placeholder="Senha" autocomplete="current-password">
+                <label for="senha-input">Senha</label>
+                <input type="password" id="senha-input" autocomplete="current-password" required>
 
-        <button id="login-btn" type="button">Entrar</button>
+                <button type="submit">Entrar</button>
 
-        <span id="login-error">E-mail ou senha inválidos.</span>
-    </div>
+                <p id="login-error" class="err" role="alert" hidden></p>
+            </form>
+        </section>
 
-    <button id="btn" type="button" disabled>Enviar menu ao Firebase</button>
+        <!-- painel (depois do login) -->
+        <section id="panel" hidden>
+            <div class="panel-bar">
+                <span>Logado como <strong id="user-email"></strong></span>
+                <button type="button" id="logout-btn" class="mini">Sair</button>
+            </div>
 
-    <div id="log">
-        <span class="info">Faça login para habilitar o envio.</span>
-    </div>
+            <!-- logado, mas ainda não é admin -->
+            <div id="not-admin" class="card" hidden>
+                <h2>Este usuário ainda não é administrador</h2>
+                <p>No Console do Firebase, abra <strong>Firestore Database</strong>, crie a coleção
+                    <code>admins</code> e um documento com o ID abaixo (qualquer campo, por exemplo
+                    <code>email</code>). Depois atualize esta página.
+                </p>
+                <p>Seu UID: <code id="uid"></code></p>
+            </div>
+
+            <!-- área do administrador -->
+            <div id="admin-area" hidden>
+                <div id="seed-box" class="card" hidden>
+                    <h2>Banco vazio</h2>
+                    <p>Importe o menu inicial (categorias e 5 produtos) para começar.</p>
+                    <button type="button" id="seed-btn">Importar menu inicial</button>
+                </div>
+
+                <form id="produto-form" class="card">
+                    <h2 id="form-title">Novo produto</h2>
+
+                    <label for="nome">Nome</label>
+                    <input type="text" id="nome" maxlength="60" required>
+
+                    <label for="descricao">Descrição (ingredientes)</label>
+                    <textarea id="descricao" maxlength="300" rows="3" required></textarea>
+
+                    <div class="row">
+                        <div>
+                            <label for="preco">Preço (R$)</label>
+                            <input type="text" id="preco" inputmode="decimal" placeholder="42,90" required>
+                        </div>
+                        <div>
+                            <label for="ordem">Ordem no menu</label>
+                            <input type="number" id="ordem" min="0" step="1" value="1" required>
+                        </div>
+                    </div>
+
+                    <label for="imagem">Imagem (caminho dentro do site)</label>
+                    <input type="text" id="imagem" maxlength="200" placeholder="assets/img/burguer/normal/foto.jpg"
+                        required>
+
+                    <fieldset>
+                        <legend>Categorias</legend>
+                        <div id="cat-checkboxes"></div>
+
+                    </fieldset>
+
+                    <div class="row">
+                        <label class="check"><input type="checkbox" id="ativo" checked> Ativo (aparece no menu)</label>
+                        <label class="check"><input type="checkbox" id="destaque"> Destaque</label>
+                    </div>
+
+                    <div class="row">
+                        <button type="submit" id="save-btn">Salvar produto</button>
+                        <button type="button" id="cancel-btn" class="secundario" hidden>Cancelar edição</button>
+                    </div>
+                </form>
+
+                <div class="card">
+                    <h2>Produtos</h2>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Preço</th>
+                                    <th>Categorias</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="produtos-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div id="log" aria-live="polite"></div>
+    </main>
 </body>
 
-<script src="../assets/js/script.mjs"></script>
-<script src="../assets/js/admin.mjs" type="module"></script>
+<script type="module" src="../assets/js/admin.js"></script>
 
 </html>
