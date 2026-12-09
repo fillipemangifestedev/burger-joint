@@ -1,4 +1,4 @@
-// ─── MENU PÚBLICO (html/menu.html) – lê categorias e produtos do Firestore ────────
+// ─── PUBLIC MENU (html/menu.html) ────────
 import { db, collection, getDocs, query, where } from "./firebase-config.js";
 import { brl, byOrdem, el } from "./utils.js";
 
@@ -9,7 +9,7 @@ const imageUrl = (path) => new URL(`../../${path}`, import.meta.url).href;
 
 const state = { categorias: [], produtos: [], ativa: "todos" };
 
-/* ---------- renderização ---------- */
+/* ---------- rendering ---------- */
 function showStatus(message) {
     itemsEl.replaceChildren(el("p", { class: "menu-status" }, message));
 }
@@ -63,7 +63,7 @@ function selectCategory(id) {
     barEl.querySelector(`[data-categoria="${id}"]`)?.focus({ preventScroll: true });
 }
 
-/* ---------- eventos (delegação: 1 listener para a barra toda) ---------- */
+/* ---------- events ---------- */
 barEl.addEventListener("click", (e) => {
     const tab = e.target.closest("[data-categoria]");
     if (tab) selectCategory(tab.dataset.categoria);
@@ -77,7 +77,7 @@ barEl.addEventListener("keydown", (e) => {
     selectCategory(tab.dataset.categoria);
 });
 
-/* ---------- carga dos dados ---------- */
+/* ---------- data load ---------- */
 async function loadMenu() {
     showStatus("Carregando o menu...");
     try {

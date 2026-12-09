@@ -1,4 +1,4 @@
-// ─── PAINEL ADMIN (html/admin.html) – login + cadastro de produtos ────────────────
+// ─── ADMIN PANEL (html/admin.html) – login + product registration ────────────────
 
 import { auth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "./firebase-admin.js";
 import {
@@ -19,7 +19,7 @@ const ui = {
 
 const state = { categorias: [], produtos: [], editandoId: null };
 
-/* ---------- mensagens ---------- */
+/* ---------- messages ---------- */
 function say(msg, tipo = "info") {
     ui.log.replaceChildren(el("p", { class: tipo }, msg));
 }
@@ -67,7 +67,7 @@ onAuthStateChanged(auth, async (user) => {
     }
 });
 
-/* ---------- dados ---------- */
+/* ---------- data ---------- */
 async function carregar() {
     const [cats, prods] = await Promise.all([
         getDocs(collection(db, "categorias")),
@@ -80,7 +80,7 @@ async function carregar() {
     renderTabela();
 }
 
-/* ---------- importar menu inicial (só se o banco estiver vazio) ---------- */
+/* ---------- import main menu ---------- */
 $("seed-btn").addEventListener("click", async () => {
     $("seed-btn").disabled = true;
     try {
@@ -102,7 +102,7 @@ $("seed-btn").addEventListener("click", async () => {
     }
 });
 
-/* ---------- renderização ---------- */
+/* ---------- rendering ---------- */
 function renderCategorias() {
     ui.catBox.replaceChildren(...state.categorias.map((c) =>
         el("label", { class: "check" },
@@ -132,7 +132,7 @@ function renderTabela() {
     ));
 }
 
-/* ---------- ações da tabela (delegação) ---------- */
+/* ---------- table shares ---------- */
 ui.tbody.addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-acao]");
     if (!btn) return;
@@ -160,7 +160,7 @@ ui.tbody.addEventListener("click", async (e) => {
     }
 });
 
-/* ---------- formulário ---------- */
+/* ---------- form ---------- */
 function limparForm() {
     ui.form.reset();
     state.editandoId = null;
@@ -187,7 +187,7 @@ function preencherForm(p) {
 
 ui.cancelBtn.addEventListener("click", limparForm);
 
-/** Lê e valida o formulário. Devolve { dados } ou { erro }. */
+/** Read and validate the form. */
 function lerForm() {
     const nome = $("nome").value.trim();
     const descricao = $("descricao").value.trim();

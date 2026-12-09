@@ -1,15 +1,15 @@
-// ─── FIREBASE – configuração compartilhada (menu.js e admin.js) ───────────────────
+// ─── FIREBASE – shared setting (menu.js / admin.js) ───────────────────
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-lite.js";
 
 export const firebaseConfig = {
-    apiKey: "AIzaSyAsttzGDrxSsLS9SKYjp5kZ2vmVQh7vQsA",
-    authDomain: "burgur-8e1b3.firebaseapp.com",
-    projectId: "burgur-8e1b3",
-    storageBucket: "burgur-8e1b3.firebasestorage.app",
-    messagingSenderId: "733621207051",
-    appId: "1:733621207051:web:fc76ac327fd5367a9e470e"
+    apiKey: "AIzaSyB3-O8Np0rNnEw1PK4WrnS4jDL10ovKGv0",
+    authDomain: "fir-burgur.firebaseapp.com",
+    projectId: "fir-burgur",
+    storageBucket: "fir-burgur.firebasestorage.app",
+    messagingSenderId: "947381284635",
+    appId: "1:947381284635:web:c2f1a6abc2ed0df3d7edbe"
 };
 
 export const app = initializeApp(firebaseConfig);

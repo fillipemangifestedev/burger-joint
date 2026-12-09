@@ -1,4 +1,4 @@
-// ─── MENU INICIAL (usado pelo botão "Importar menu inicial" do painel admin) ──────
+// ─── MAIN MENU (usado pelo botão "Importar menu inicial" do painel admin) ──────
 
 export const categorias = [
     { id: "classicos", nome: "Clássicos", ordem: 1 },

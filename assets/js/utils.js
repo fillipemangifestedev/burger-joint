@@ -1,4 +1,4 @@
-// ─── UTILITÁRIOS compartilhados (menu.js e admin.js) ──────────────────────────────
+// ─── Shared utilities (menu.js / admin.js) ──────────────────────────────
 
 export const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
