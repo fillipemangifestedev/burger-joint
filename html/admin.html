@@ -11,15 +11,19 @@
 
     <title>BURGUR - Admin</title>
 
-    <link rel="icon" type="image/svg+xml" href="../assets/img/logo/favicon/favicon.svg">
-    <link rel="icon" type="image/x-icon" href="../assets/img/logo/favicon/favicon.ico">
-    <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/logo/favicon/favicon-32x32.png">
-    <link rel="apple-touch-icon" href="../assets/img/logo/favicon/apple-touch-icon.png">
+    <link rel="icon" type="image/svg+xml" href="./assets/img/logo/favicon/favicon.svg">
+    <link rel="icon" type="image/x-icon" href="./assets/img/logo/favicon/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/img/logo/favicon/favicon-32x32.png">
+    <link rel="apple-touch-icon" href="./assets/img/logo/favicon/apple-touch-icon.png">
 </head>
 
 <body>
     <main class="admin">
-        <h1>BURGUR · Admin</h1>
+        <header class="topbar">
+            <h1>BURGUR · Admin</h1>
+
+            <a class="btn-link" href="./menu.html" target="_blank" rel="noopener">Ver cardápio</a>
+        </header>
 
         <!-- login -->
         <section id="login-box" class="card">
@@ -38,13 +42,14 @@
             </form>
         </section>
 
-        <!-- panel (depois do login) -->
+        <!-- painel (depois do login) -->
         <section id="panel" hidden>
             <div class="panel-bar">
                 <span>Logado como <strong id="user-email"></strong></span>
                 <button type="button" id="logout-btn" class="mini">Sair</button>
             </div>
 
+            <!-- logado, mas ainda não é admin -->
             <div id="not-admin" class="card" hidden>
                 <h2>Este usuário ainda não é administrador</h2>
                 <p>No Console do Firebase, abra <strong>Firestore Database</strong>, crie a coleção
@@ -54,7 +59,7 @@
                 <p>Seu UID: <code id="uid"></code></p>
             </div>
 
-            <!-- admin area -->
+            <!-- área do administrador -->
             <div id="admin-area" hidden>
                 <div id="seed-box" class="card" hidden>
                     <h2>Banco vazio</h2>
