@@ -13,15 +13,23 @@ service cloud.firestore {
                                'ordem', 'ativo', 'destaque', 'criadoEm', 'atualizadoEm'])
           && d.keys().hasAll(['nome', 'descricao', 'precoCentavos', 'categorias', 'imagem',
                               'ordem', 'ativo'])
-          && d.nome is string && d.nome.size() > 0 && d.nome.size() <= 60
-          && d.descricao is string && d.descricao.size() <= 300
+          && d.nome is string && d.nome.size() > 0 && d.nome.size() <= 40
+          && d.descricao is string && d.descricao.size() <= 160
           && d.precoCentavos is int && d.precoCentavos > 0 && d.precoCentavos <= 1000000
           && d.categorias is list && d.categorias.size() > 0 && d.categorias.size() <= 5
-          && d.imagem is string && d.imagem.matches('^assets/img/[A-Za-z0-9_./-]+$')
-          && !d.imagem.matches('.*[.][.].*')
+          && imagemValida(d.imagem)
           && d.ordem is int
           && d.ativo is bool
           && (!('destaque' in d) || d.destaque is bool);
+    }
+
+    function imagemValida(img) {
+      return img is string
+          && img.size() <= 200000
+          && (
+               (img.matches('^assets/img/[A-Za-z0-9_./-]+$') && !img.matches('.*[.][.].*'))
+            || img.matches('^data:image/(webp|jpeg);base64,[A-Za-z0-9+/=]+$')
+          );
     }
 
     function categoriaValida() {
@@ -44,12 +52,9 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Lista de admins: cada usuário só enxerga o próprio documento; ninguém escreve.
     match /admins/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow write: if false;
     }
-
-    // Todo o resto (coleções não listadas acima) fica bloqueado por padrão.
   }
 }

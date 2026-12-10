@@ -35,11 +35,12 @@ burgur/
 │   ├── js/
 │   │   ├── firebase-config.js  conexão com o Firebase (COLE SUA CONFIG AQUI)
 │   │   ├── firebase-admin.js   login (Authentication), só usado no painel
-│   │   ├── utils.js            funções compartilhadas (preço, slug, DOM seguro)
+│   │   ├── utils.js            funções compartilhadas (preço, slug, DOM seguro, foto)
+│   │   ├── image.js            upload: corta a foto em quadrado e comprime no navegador
 │   │   ├── menu.js             cardápio público
 │   │   ├── admin.js            painel: login + cadastro de produtos
 │   │   └── seed-data.js        menu inicial (botão "Importar menu inicial")
-│   ├── img/                    suas imagens (burguer/, logo/, vector/ ...)
+│   ├── img/                    imagens do site (logo, vetores e as fotos dos 5 produtos iniciais)
 │   └── fonts/                  suas fontes
 ├── firestore.rules             regras de segurança do banco
 ├── firebase.json               configuração de deploy (regras + hospedagem)
@@ -68,6 +69,7 @@ flowchart LR
     assets_js_admin_js["assets/js/admin.js"]
     assets_js_firebase_admin_js["assets/js/firebase-admin.js"]
     assets_js_firebase_config_js["assets/js/firebase-config.js"]
+    assets_js_image_js["assets/js/image.js"]
     assets_js_menu_js["assets/js/menu.js"]
     assets_js_seed_data_js["assets/js/seed-data.js"]
     assets_js_utils_js["assets/js/utils.js"]
@@ -87,6 +89,7 @@ flowchart LR
   assets_js_admin_js -->|importa| assets_js_firebase_admin_js
   assets_js_admin_js -->|importa| assets_js_firebase_config_js
   assets_js_admin_js -->|importa| assets_js_seed_data_js
+  assets_js_admin_js -->|importa| assets_js_image_js
   assets_js_admin_js -->|importa| assets_js_utils_js
   assets_js_admin_js -.->|lê| col_admins
   assets_js_admin_js -.->|lê e escreve| col_categorias
@@ -147,14 +150,14 @@ sequenceDiagram
 
 | Coleção | ID do documento | Campos | Quem lê | Quem escreve |
 | --- | --- | --- | --- | --- |
-| `produtos` | slug do nome (ex.: `smoky-rings`) | `nome`, `descricao`, `precoCentavos`, `categorias` (lista), `imagem`, `ordem`, `ativo`, `destaque`, `criadoEm`, `atualizadoEm` | todos | só admin |
+| `produtos` | slug do nome (ex.: `smoky-rings`) | `nome` (até 40), `descricao` (até 160), `precoCentavos`, `categorias` (lista), `imagem`, `ordem`, `ativo`, `destaque`, `criadoEm`, `atualizadoEm` | todos | só admin |
 | `categorias` | ex.: `classicos` | `nome`, `ordem`, `ativo`, `criadoEm` | todos | só admin |
 | `admins` | UID do usuário | `email` (qualquer campo serve) | só o próprio usuário | **ninguém** pelo site (só pelo Console) |
 
 Detalhes importantes:
 
 - **`precoCentavos` é um número inteiro.** R$ 42,90 vira `4290`. Assim nunca há erro de arredondamento ao somar preços.
-- **`imagem` é um caminho dentro do site**, sempre começando com `assets/img/` (ex.: `assets/img/burguer/normal/smoky.jpg`). As imagens ficam na pasta do projeto, não no banco.
+- **`imagem` guarda a foto do produto de uma de duas formas:** (1) a foto enviada pelo painel, gravada **como texto** (começa com `data:image/webp;base64,`), ou (2) um caminho dentro do site, começando com `assets/img/` (é o caso dos 5 produtos iniciais). O cardápio entende as duas.
 - **`ativo: false`** esconde o produto do cardápio sem apagar.
 
 ---
@@ -257,23 +260,48 @@ Pronto: as regras agora reconhecem você como administrador. Para adicionar outr
 2. Se aparecer **"Este usuário ainda não é administrador"**, volte ao Passo 8 (o UID aparece na tela para você copiar).
 3. **Primeira vez:** o banco está vazio e aparece o botão **Importar menu inicial**. Clique nele para criar as 7 categorias e os 5 produtos de exemplo. (O botão some depois que há dados.)
 
-### Cadastrar um produto novo
+### Cadastrar um produto novo (com upload da foto)
 
-1. Coloque a foto na pasta `assets/img/burguer/normal/` (ou outra dentro de `assets/img/`).
-2. No painel, preencha **Novo produto**:
+No painel, preencha **Novo produto**:
 
 | Campo | O que colocar | Exemplo |
 | --- | --- | --- |
-| Nome | até 60 caracteres. Vira o ID do produto | `X-Burger Duplo` |
-| Descrição | ingredientes, até 300 caracteres | `Pão brioche, 2 carnes, cheddar e bacon.` |
+| Nome | até 40 caracteres. Vira o ID do produto | `X-Burger Duplo` |
+| Descrição | ingredientes, até 160 caracteres | `Pão brioche, 2 carnes, cheddar e bacon.` |
 | Preço (R$) | com vírgula ou ponto | `39,90` |
 | Ordem no menu | número. Menor aparece primeiro | `6` |
-| Imagem | caminho começando por `assets/img/` | `assets/img/burguer/normal/x-burger.jpg` |
+| Foto do produto | clique em **Escolher arquivo** e selecione a foto no seu computador ou celular | `x-burger.jpg` |
 | Categorias | marque pelo menos uma | Clássicos |
 | Ativo | desmarque para esconder do cardápio | marcado |
 | Destaque | reservado para a página inicial | desmarcado |
 
-1. Clique em **Salvar produto**. Abra o cardápio: ele já aparece.
+Clique em **Salvar produto**. Abra o cardápio: ele já aparece.
+
+### Como a foto é tratada (você não precisa editar nada antes)
+
+Ao escolher o arquivo, o painel faz tudo sozinho, no seu navegador, e mostra uma **prévia**:
+
+1. aceita **JPG, PNG ou WebP** de até 15 MB (arquivos de outro tipo são recusados);
+2. **corta no centro em quadrado**, para todos os cards ficarem com a mesma foto;
+3. **reduz para no máximo 640 × 640 px** e converte para WebP (ou JPEG, se o navegador não suportar);
+4. comprime até caber em cerca de 110 KB. Uma foto de 900 KB costuma ficar com 50 a 90 KB.
+
+Dicas: use fotos com o prato no **centro** (o recorte tira as bordas) e, no iPhone, prefira o formato "Mais compatível" ou exporte como JPG (o formato HEIC não é aceito).
+
+### Onde ficam as fotos (e os limites)
+
+A foto é gravada **dentro do próprio produto**, no Firestore. Foi a escolha para funcionar **no plano gratuito, sem cartão**, porque o Firebase Storage (a opção "padrão" para arquivos) exige o plano pago em projetos novos.
+
+| Vantagem | Limite |
+| --- | --- |
+| grátis, sem configurar mais nada, 1 leitura por produto | cada foto pesa 50 a 110 KB e vem junto com o cardápio: com 30 produtos o cardápio baixa uns 2 a 3 MB |
+| a foto some junto quando você exclui o produto | o navegador não guarda a foto em cache separado, como faria com um arquivo |
+
+Para um cardápio de até uns 30 a 40 itens funciona bem. Se o cardápio crescer muito, o caminho é migrar para o **Firebase Storage** (plano Blaze) ou outro serviço de imagens, guardando só o endereço da foto no campo `imagem`.
+
+### Como ficam os cards do cardápio
+
+Todos os cards seguem o mesmo molde, não importa o tamanho do texto: **foto quadrada → nome → preço → descrição → botão**. Em cada linha da grade os cards têm a mesma altura e o botão fica sempre alinhado embaixo. A grade se adapta sozinha à largura da tela: 1 coluna no celular, 2 no tablet e até 4 no computador.
 
 ### Editar, esconder e excluir
 
@@ -296,8 +324,10 @@ Funciona, mas é fácil errar. Em Firestore → Dados → `produtos` → *Adicio
 | **Bloqueio por padrão** | `firestore.rules` | qualquer coleção não listada fica inacessível |
 | **Escrita só para admin** | `firestore.rules` (`isAdmin()`) | visitante ou usuário comum alterar o cardápio |
 | **Admin só pelo Console** | regra `admins`: `allow write: if false` | alguém se promover a administrador |
-| **Validação de formato no servidor** | `produtoValido()` nas regras | preço negativo, imagem de outro site, campos extras, lixo no banco (vale até para o admin) |
+| **Validação de formato no servidor** | `produtoValido()` nas regras | preço negativo, foto fora do padrão, nome ou descrição enormes, campos extras, lixo no banco (vale até para o admin) |
 | **Validação no formulário** | `admin.js` (`lerForm`) | erros antes de chegar ao banco |
+| **Upload validado** | `image.js` + `firestore.rules` | arquivo que não é imagem, foto gigante ou SVG com código: só entram JPG, PNG e WebP, recomprimidos no navegador; as regras só aceitam texto `data:image/webp` ou `jpeg` de até 200 mil caracteres |
+| **Foto sempre da lista permitida** | `utils.js` (`imagemSrc`) | o cardápio nunca carrega foto de endereço externo, mesmo que alguém grave um no banco |
 | **Sem XSS** | `utils.js` (`el`) usa só `textContent` | nome ou descrição com código HTML/JS rodando na página |
 | **Preço em centavos inteiros** | `utils.js` | erros de arredondamento |
 | **Painel sem indexação** | `admin.html` (`noindex`) | aparecer no Google |
@@ -348,7 +378,7 @@ Observe o painel do App Check por alguns dias **antes** de ativar a *aplicação
 
 - **Ainda não existe carrinho nem pedidos.** O botão "Adicionar ao Carrinho" é só visual. Quando criar pedidos, crie regras próprias e **não confie no preço enviado pelo navegador**: recalcule o total no servidor (Cloud Functions) ou confira antes de preparar.
 - Quem tiver a senha do admin altera o cardápio. Use senha única e não a compartilhe.
-- Imagens não ficam no Firebase Storage (ele exige plano pago em projetos novos); ficam na pasta do projeto.
+- As fotos ficam dentro do Firestore (veja [Onde ficam as fotos](#onde-ficam-as-fotos-e-os-limites)). Isso é ótimo para começar de graça, mas não escala para centenas de produtos.
 
 ---
 
@@ -377,7 +407,10 @@ Depois de publicar, **adicione o endereço novo** (`https://SEU-PROJETO.web.app`
 | Login diz "E-mail ou senha inválidos" | usuário não existe ou senha errada | confira no Authentication → Usuários |
 | Entrei, mas aparece "ainda não é administrador" | falta o documento `admins/UID` | Passo 8 (use o UID mostrado na tela) |
 | "Sem permissão" ao salvar | regras não publicadas, ou campo fora do formato | republique `firestore.rules` e confira os campos |
-| Imagem do produto quebrada | caminho errado ou arquivo não existe | confira o caminho; ele parte da raiz do site (`assets/img/...`) |
+| Foto de produto antigo quebrada | o arquivo não está em `assets/img/...` | confira se a foto está na pasta, com o mesmo nome (maiúsculas contam) |
+| "Formato não aceito" ao escolher a foto | arquivo HEIC, GIF, SVG ou outro tipo | exporte como JPG, PNG ou WebP |
+| "Essa foto ficou pesada demais" | foto com muitos detalhes que não comprime o bastante | escolha outra ou diminua a imagem antes |
+| "Não consegui abrir essa foto" | arquivo corrompido | abra e salve de novo em JPG |
 | Erro 403 / "referer not allowed" | restrição da chave de API sem o seu endereço | adicione o endereço (seção 6) |
 | `permission-denied` ao importar o menu inicial | usuário não é admin | Passo 8 |
 
@@ -386,5 +419,6 @@ Depois de publicar, **adicione o endereço novo** (`https://SEU-PROJETO.web.app`
 ## Convenções do código
 
 - Textos que vêm do banco entram na página **só** com `textContent` (função `el()` em `utils.js`). Nunca use `innerHTML` com dados do banco.
+- Todo valor do campo `imagem` passa por `imagemSrc()` (`utils.js`) antes de virar `<img src>`.
 - A versão do SDK do Firebase (`13.4.0`) aparece em `firebase-config.js` (3 vezes) e em `firebase-admin.js` (1 vez). Para atualizar, troque nos 4 lugares.
 - O Firestore usado é o **Lite** (menor e mais rápido de carregar). Se um dia precisar de atualização em tempo real (`onSnapshot`), troque o import por `firebase-firestore.js`.

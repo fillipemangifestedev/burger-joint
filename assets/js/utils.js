@@ -1,4 +1,4 @@
-// ─── Shared utilities (menu.js / admin.js) ──────────────────────────────
+// ─── Shared utilities (menu.js e admin.js) ──────────────────────────────
 
 export const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -33,3 +33,14 @@ export function parsePreco(texto) {
 }
 
 export const centavosParaTexto = (centavos) => (centavos / 100).toFixed(2).replace(".", ",");
+
+export const IMAGEM_PATH = /^assets\/img\/[A-Za-z0-9_./-]+$/;
+export const IMAGEM_DATA = /^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/;
+const TRANSPARENTE = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+
+export function imagemSrc(valor) {
+    if (typeof valor !== "string") return TRANSPARENTE;
+    if (IMAGEM_DATA.test(valor) && valor.length <= 200_000) return valor;
+    if (IMAGEM_PATH.test(valor) && !valor.includes("..")) return new URL(`../../${valor}`, import.meta.url).href;
+    return TRANSPARENTE;
+}

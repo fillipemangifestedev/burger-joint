@@ -1,11 +1,12 @@
-// ─── ADMIN PANEL (html/admin.html) – login + product registration ────────────────
+// ─── ADMIN PANEL (html/admin.html) – login + cadastro de produtos ────────────────
 
 import { auth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "./firebase-admin.js";
 import {
     db, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc
 } from "./firebase-config.js";
 import { categorias as seedCategorias, produtos as seedProdutos } from "./seed-data.js";
-import { brl, byOrdem, centavosParaTexto, el, parsePreco, slugify } from "./utils.js";
+import { processarImagem } from "./image.js";
+import { brl, byOrdem, centavosParaTexto, el, imagemSrc, parsePreco, slugify } from "./utils.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -14,10 +15,13 @@ const ui = {
     userEmail: $("user-email"), notAdmin: $("not-admin"), uid: $("uid"), area: $("admin-area"),
     seedBox: $("seed-box"), form: $("produto-form"), formTitle: $("form-title"),
     catBox: $("cat-checkboxes"), tbody: $("produtos-body"), log: $("log"),
-    saveBtn: $("save-btn"), cancelBtn: $("cancel-btn")
+    saveBtn: $("save-btn"), cancelBtn: $("cancel-btn"),
+    imgFile: $("imagem-file"), imgPreview: $("img-preview"), imgInfo: $("img-info")
 };
 
-const state = { categorias: [], produtos: [], editandoId: null };
+const DICA_IMAGEM = "JPG, PNG ou WebP. A foto é cortada em quadrado e reduzida automaticamente.";
+
+const state = { categorias: [], produtos: [], editandoId: null, imagem: null };
 
 /* ---------- messages ---------- */
 function say(msg, tipo = "info") {
@@ -80,7 +84,7 @@ async function carregar() {
     renderTabela();
 }
 
-/* ---------- import main menu ---------- */
+/* ---------- import main menu (só se o banco estiver vazio) ---------- */
 $("seed-btn").addEventListener("click", async () => {
     $("seed-btn").disabled = true;
     try {
@@ -120,7 +124,9 @@ function renderTabela() {
 
     ui.tbody.replaceChildren(...state.produtos.map((p) =>
         el("tr", { class: p.ativo ? false : "inativo" },
-            el("td", {}, p.nome),
+            el("td", {}, el("div", { class: "nome-cel" },
+                el("img", { class: "thumb", src: imagemSrc(p.imagem), alt: "", width: "40", height: "40" }),
+                p.nome)),
             el("td", {}, brl.format(p.precoCentavos / 100)),
             el("td", {}, p.categorias.map(nomeCat).join(", ")),
             el("td", {}, el("button", { type: "button", class: "mini", "data-acao": "alternar", "data-id": p.id },
@@ -132,7 +138,7 @@ function renderTabela() {
     ));
 }
 
-/* ---------- table shares ---------- */
+/* ---------- table actions ---------- */
 ui.tbody.addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-acao]");
     if (!btn) return;
@@ -167,6 +173,8 @@ function limparForm() {
     ui.formTitle.textContent = "Novo produto";
     ui.cancelBtn.hidden = true;
     $("nome").disabled = false;
+    state.imagem = null;
+    mostrarPreview(null);
 }
 
 function preencherForm(p) {
@@ -176,7 +184,9 @@ function preencherForm(p) {
     $("nome").disabled = true;
     $("descricao").value = p.descricao;
     $("preco").value = centavosParaTexto(p.precoCentavos);
-    $("imagem").value = p.imagem;
+    state.imagem = p.imagem;
+    ui.imgFile.value = "";
+    mostrarPreview(p.imagem, "Foto atual. Escolha outro arquivo só se quiser trocar.");
     $("ordem").value = p.ordem;
     $("ativo").checked = !!p.ativo;
     $("destaque").checked = !!p.destaque;
@@ -187,21 +197,42 @@ function preencherForm(p) {
 
 ui.cancelBtn.addEventListener("click", limparForm);
 
-/** Read and validate the form. */
+/* ---------- product photo ---------- */
+function mostrarPreview(valor, info = DICA_IMAGEM) {
+    ui.imgPreview.hidden = !valor;
+    if (valor) ui.imgPreview.src = imagemSrc(valor);
+    ui.imgInfo.textContent = info;
+}
+
+ui.imgFile.addEventListener("change", async () => {
+    const file = ui.imgFile.files[0];
+    if (!file) return;
+    ui.saveBtn.disabled = true;
+    try {
+        const r = await processarImagem(file);
+        state.imagem = r.dataUrl;
+        mostrarPreview(r.dataUrl, `Prévia: ${r.lado}×${r.lado} px, ${r.kb} KB, ${r.formato}.`);
+    } catch (err) {
+        ui.imgFile.value = "";
+        say(err.message, "err");
+    } finally {
+        ui.saveBtn.disabled = false;
+    }
+});
+
 function lerForm() {
     const nome = $("nome").value.trim();
     const descricao = $("descricao").value.trim();
     const precoCentavos = parsePreco($("preco").value);
-    const imagem = $("imagem").value.trim();
+    const imagem = state.imagem;
     const ordem = Number.parseInt($("ordem").value, 10);
     const categorias = [...ui.form.querySelectorAll("[name=categorias]:checked")].map((c) => c.value);
 
-    if (!nome || nome.length > 60) return { erro: "Informe o nome (até 60 caracteres)." };
-    if (!descricao || descricao.length > 300) return { erro: "Informe a descrição (até 300 caracteres)." };
+    if (!nome || nome.length > 40) return { erro: "Informe o nome (até 40 caracteres)." };
+    if (!descricao || descricao.length > 160) return { erro: "Informe a descrição (até 160 caracteres)." };
     if (precoCentavos === null) return { erro: "Preço inválido. Use o formato 42,90 (máximo R$ 10.000,00)." };
     if (categorias.length === 0) return { erro: "Marque pelo menos uma categoria." };
-    if (!/^assets\/img\/[A-Za-z0-9_./-]+$/.test(imagem) || imagem.includes(".."))
-        return { erro: "Imagem inválida. Use um caminho como assets/img/burguer/normal/foto.jpg" };
+    if (!imagem) return { erro: "Escolha a foto do produto." };
     if (!Number.isInteger(ordem) || ordem < 0) return { erro: "A ordem deve ser um número inteiro (0 ou mais)." };
 
     return {

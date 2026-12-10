@@ -1,11 +1,9 @@
-// ─── PUBLIC MENU (html/menu.html) ────────
+// ─── PUBLIC MENU (html/menu.html) – lê categorias e produtos do Firestore ────────
 import { db, collection, getDocs, query, where } from "./firebase-config.js";
-import { brl, byOrdem, el } from "./utils.js";
+import { brl, byOrdem, el, imagemSrc } from "./utils.js";
 
 const barEl = document.getElementById("menu-bar");
 const itemsEl = document.getElementById("menu-items");
-
-const imageUrl = (path) => new URL(`../../${path}`, import.meta.url).href;
 
 const state = { categorias: [], produtos: [], ativa: "todos" };
 
@@ -30,13 +28,13 @@ function renderBar() {
 
 function renderCard(p) {
     return el("div", { class: "menu-grid" },
-        el("img", { src: imageUrl(p.imagem), alt: p.nome, loading: "lazy", decoding: "async" }),
+        el("img", { src: imagemSrc(p.imagem), alt: p.nome, width: "640", height: "640", loading: "lazy", decoding: "async" }),
         el("div", { class: "menu-text" },
             el("div", { class: "menu-price" },
                 el("h3", {}, p.nome),
                 el("span", {}, brl.format(p.precoCentavos / 100))
             ),
-            el("div", {}, el("h5", {}, p.descricao)),
+            el("div", { class: "menu-desc" }, el("h5", { title: p.descricao }, p.descricao)),
             el("div", { class: "menu-button" },
                 el("button", { type: "button", "data-produto": p.id }, "Adicionar ao Carrinho")
             )
