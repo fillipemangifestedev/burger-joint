@@ -1,13 +1,16 @@
-// ─── PUBLIC MENU (html/menu.html) – lê categorias e produtos do Firestore ────────
-import { db, collection, getDocs, query, where } from "./firebase-config.js";
+// ─── MENU PÚBLICO (html/menu.html) – lê categorias e produtos do Firestore ────────
+import { db, collection, doc, getDoc, getDocs, query, where } from "./firebase-config.js";
+import { PAGAMENTOS_PADRAO, criarCarrinho } from "./carrinho.js";
+import { iniciarCarrinhoUI } from "./carrinho-ui.js";
 import { brl, byOrdem, el, imagemSrc } from "./utils.js";
 
 const barEl = document.getElementById("menu-bar");
 const itemsEl = document.getElementById("menu-items");
 
 const state = { categorias: [], produtos: [], ativa: "todos" };
+const carrinho = criarCarrinho();
 
-/* ---------- rendering ---------- */
+/* ---------- renderização ---------- */
 function showStatus(message) {
     itemsEl.replaceChildren(el("p", { class: "menu-status" }, message));
 }
@@ -61,7 +64,7 @@ function selectCategory(id) {
     barEl.querySelector(`[data-categoria="${id}"]`)?.focus({ preventScroll: true });
 }
 
-/* ---------- events ---------- */
+/* ---------- eventos ---------- */
 barEl.addEventListener("click", (e) => {
     const tab = e.target.closest("[data-categoria]");
     if (tab) selectCategory(tab.dataset.categoria);
@@ -75,23 +78,63 @@ barEl.addEventListener("keydown", (e) => {
     selectCategory(tab.dataset.categoria);
 });
 
-/* ---------- data load ---------- */
+/* ---------- botão "Adicionar ao Carrinho"---------- */
+itemsEl.addEventListener("click", (e) => {
+    const botao = e.target.closest("[data-produto]");
+    if (!botao) return;
+    const adicionou = carrinho.adicionar(botao.dataset.produto);
+    botao.textContent = adicionou ? "Adicionado!" : "Limite atingido";
+    botao.classList.add("added");
+    clearTimeout(botao._timer);
+    botao._timer = setTimeout(() => {
+        botao.textContent = "Adicionar ao Carrinho";
+        botao.classList.remove("added");
+    }, 1200);
+});
+
+/* ---------- configurações da loja (WhatsApp, formas de pagamento) ---------- */
+async function carregarLoja() {
+    let cfg = {};
+    try {
+        const snap = await getDoc(doc(db, "configuracoes", "loja"));
+        if (snap.exists()) cfg = snap.data();
+    } catch (error) {
+        console.error("Não foi possível ler as configurações da loja:", error);
+    }
+    const pagamentos = Array.isArray(cfg.pagamentos)
+        ? cfg.pagamentos.filter((p) => typeof p === "string" && p.trim()).slice(0, 8)
+        : [];
+    return {
+        whatsapp: /^[0-9]{10,15}$/.test(cfg.whatsapp ?? "") ? cfg.whatsapp : "",
+        pagamentos: pagamentos.length ? pagamentos : PAGAMENTOS_PADRAO,
+        linkPagamento: typeof cfg.linkPagamento === "string" ? cfg.linkPagamento : ""
+    };
+}
+
+/* ---------- carga dos dados ---------- */
 async function loadMenu() {
     showStatus("Carregando o menu...");
     try {
 
-        const [catSnap, prodSnap] = await Promise.all([
+        const [catSnap, prodSnap, loja] = await Promise.all([
             getDocs(collection(db, "categorias")),
-            getDocs(query(collection(db, "produtos"), where("ativo", "==", true)))
+            getDocs(query(collection(db, "produtos"), where("ativo", "==", true))),
+            carregarLoja()
         ]);
 
-        state.categorias = catSnap.docs.map((d) => ({ id: d.id, ...d.data() })).sort(byOrdem);
+        state.categorias = catSnap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .filter((c) => c.ativo !== false)
+            .sort(byOrdem);
         state.produtos = prodSnap.docs
             .map((d) => ({ id: d.id, categorias: [], ...d.data() }))
             .sort(byOrdem);
 
         renderBar();
         renderItems();
+
+        carrinho.sincronizar(new Set(state.produtos.map((p) => p.id)));
+        iniciarCarrinhoUI({ carrinho, produtos: state.produtos, loja });
     } catch (error) {
         console.error("Erro ao carregar o menu do Firestore:", error);
         showStatus("Não foi possível carregar o menu agora. Tente novamente em instantes.");

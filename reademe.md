@@ -1,6 +1,6 @@
 # BURGUR
 
-Site da hamburgueria **BURGUR**: página inicial, cardápio que lê os produtos de um banco de dados (Firebase Firestore) e um painel de administração protegido por login para cadastrar, editar, ativar e excluir produtos.
+Site da hamburgueria **BURGUR**: página inicial, cardápio que lê os produtos de um banco de dados (Firebase Firestore), **carrinho de compras que envia o pedido pelo WhatsApp** e um painel de administração protegido por login para gerenciar produtos, categorias, dados da loja (WhatsApp e formas de pagamento), a própria conta e outros administradores.
 
 Feito só com HTML, CSS e JavaScript puro. **Não precisa de Node, npm ou instalação nenhuma** para rodar.
 
@@ -12,10 +12,11 @@ Feito só com HTML, CSS e JavaScript puro. **Não precisa de Node, npm ou instal
 2. [Como o código funciona](#2-como-o-código-funciona)
 3. [Configurar o Firebase, passo a passo](#3-configurar-o-firebase-passo-a-passo)
 4. [Rodar no seu computador](#4-rodar-no-seu-computador)
-5. [Cadastrar e gerenciar produtos](#5-cadastrar-e-gerenciar-produtos)
-6. [Segurança: o que já está protegido e o que fazer](#6-segurança)
-7. [Publicar o site (opcional)](#7-publicar-o-site-opcional)
-8. [Problemas comuns](#8-problemas-comuns)
+5. [Usar o painel do administrador](#5-usar-o-painel-do-administrador)
+6. [Carrinho, pedidos e pagamento](#6-carrinho-pedidos-e-pagamento)
+7. [Segurança: o que já está protegido e o que fazer](#7-segurança)
+8. [Publicar o site (opcional)](#8-publicar-o-site-opcional)
+9. [Problemas comuns](#9-problemas-comuns)
 
 ---
 
@@ -38,7 +39,16 @@ burgur/
 │   │   ├── utils.js            funções compartilhadas (preço, slug, DOM seguro, foto)
 │   │   ├── image.js            upload: corta a foto em quadrado e comprime no navegador
 │   │   ├── menu.js             cardápio público
-│   │   ├── admin.js            painel: login + cadastro de produtos
+│   │   ├── carrinho.js         regras do carrinho (totais, validação, mensagem do WhatsApp)
+│   │   ├── carrinho-ui.js      tela do carrinho (painel lateral, itens, formulário)
+│   │   ├── admin.js            painel: login, abas e carga dos dados
+│   │   ├── admin/              um arquivo por aba do painel
+│   │   │   ├── produtos.js     cadastro, foto, ativar/desativar, excluir
+│   │   │   ├── categorias.js   criar, renomear, reordenar, ativar/desativar, excluir
+│   │   │   ├── loja.js         WhatsApp, formas de pagamento e link de pagamento
+│   │   │   ├── conta.js        trocar o próprio e-mail e senha
+│   │   │   ├── admins.js       listar, adicionar e remover administradores
+│   │   │   └── ui.js           mensagens e peças comuns
 │   │   └── seed-data.js        menu inicial (botão "Importar menu inicial")
 │   ├── img/                    imagens do site (logo, vetores e as fotos dos 5 produtos iniciais)
 │   └── fonts/                  suas fontes
@@ -65,14 +75,24 @@ flowchart LR
     html_menu_html["html/menu.html"]
     html_admin_html["html/admin.html"]
   end
-  subgraph js["Módulos JavaScript (assets/js)"]
-    assets_js_admin_js["assets/js/admin.js"]
-    assets_js_firebase_admin_js["assets/js/firebase-admin.js"]
-    assets_js_firebase_config_js["assets/js/firebase-config.js"]
-    assets_js_image_js["assets/js/image.js"]
-    assets_js_menu_js["assets/js/menu.js"]
-    assets_js_seed_data_js["assets/js/seed-data.js"]
-    assets_js_utils_js["assets/js/utils.js"]
+  subgraph js["Módulos (assets/js)"]
+    assets_js_admin_js["admin.js"]
+    assets_js_carrinho_ui_js["carrinho-ui.js"]
+    assets_js_carrinho_js["carrinho.js"]
+    assets_js_firebase_admin_js["firebase-admin.js"]
+    assets_js_firebase_config_js["firebase-config.js"]
+    assets_js_image_js["image.js"]
+    assets_js_menu_js["menu.js"]
+    assets_js_seed_data_js["seed-data.js"]
+    assets_js_utils_js["utils.js"]
+  end
+  subgraph admin["Painel (assets/js/admin)"]
+    assets_js_admin_admins_js["admin/admins.js"]
+    assets_js_admin_categorias_js["admin/categorias.js"]
+    assets_js_admin_conta_js["admin/conta.js"]
+    assets_js_admin_loja_js["admin/loja.js"]
+    assets_js_admin_produtos_js["admin/produtos.js"]
+    assets_js_admin_ui_js["admin/ui.js"]
   end
   subgraph cdn["SDK do Firebase (CDN do Google)"]
     firebase_auth_js["firebase-auth.js"]
@@ -82,27 +102,43 @@ flowchart LR
   subgraph colecao["Firestore (coleções)"]
     col_admins["admins"]
     col_categorias["categorias"]
+    col_configuracoes["configuracoes"]
     col_produtos["produtos"]
   end
   html_menu_html -->|carrega| assets_js_menu_js
   html_admin_html -->|carrega| assets_js_admin_js
-  assets_js_admin_js -->|importa| assets_js_firebase_admin_js
-  assets_js_admin_js -->|importa| assets_js_firebase_config_js
-  assets_js_admin_js -->|importa| assets_js_seed_data_js
-  assets_js_admin_js -->|importa| assets_js_image_js
-  assets_js_admin_js -->|importa| assets_js_utils_js
+  assets_js_admin_admins_js --> assets_js_firebase_admin_js
+  assets_js_admin_admins_js -.->|lê e escreve| col_admins
+  assets_js_admin_categorias_js -.->|lê e escreve| col_categorias
+  assets_js_admin_conta_js --> assets_js_firebase_admin_js
+  assets_js_admin_loja_js --> assets_js_carrinho_js
+  assets_js_admin_loja_js -.->|lê e escreve| col_configuracoes
+  assets_js_admin_produtos_js --> assets_js_image_js
+  assets_js_admin_produtos_js --> assets_js_seed_data_js
+  assets_js_admin_produtos_js -.->|escreve| col_categorias
+  assets_js_admin_produtos_js -.->|lê e escreve| col_produtos
+  assets_js_admin_js --> assets_js_firebase_admin_js
+  assets_js_admin_js --> assets_js_admin_admins_js
+  assets_js_admin_js --> assets_js_admin_categorias_js
+  assets_js_admin_js --> assets_js_admin_conta_js
+  assets_js_admin_js --> assets_js_admin_loja_js
+  assets_js_admin_js --> assets_js_admin_produtos_js
+  assets_js_admin_js -.->|lê| col_categorias
+  assets_js_admin_js -.->|lê| col_produtos
   assets_js_admin_js -.->|lê| col_admins
-  assets_js_admin_js -.->|lê e escreve| col_categorias
-  assets_js_admin_js -.->|lê e escreve| col_produtos
-  assets_js_firebase_admin_js -->|importa| firebase_auth_js
-  assets_js_firebase_admin_js -->|importa| assets_js_firebase_config_js
-  assets_js_firebase_config_js -->|importa| firebase_app_js
-  assets_js_firebase_config_js -->|importa| firebase_firestore_lite_js
-  assets_js_menu_js -->|importa| assets_js_firebase_config_js
-  assets_js_menu_js -->|importa| assets_js_utils_js
+  assets_js_carrinho_ui_js --> assets_js_carrinho_js
+  assets_js_firebase_admin_js --> firebase_auth_js
+  assets_js_firebase_admin_js --> firebase_app_js
+  assets_js_firebase_config_js --> firebase_app_js
+  assets_js_firebase_config_js --> firebase_firestore_lite_js
+  assets_js_menu_js --> assets_js_carrinho_js
+  assets_js_menu_js --> assets_js_carrinho_ui_js
+  assets_js_menu_js -.->|lê| col_configuracoes
   assets_js_menu_js -.->|lê| col_categorias
   assets_js_menu_js -.->|lê| col_produtos
 ```
+
+> `utils.js`, `firebase-config.js` e `admin/ui.js` são usados por quase todos os módulos; as setas para eles foram omitidas para o desenho ficar legível.
 
 ### O que acontece quando alguém abre o cardápio
 
@@ -146,13 +182,33 @@ sequenceDiagram
     F-->>P: salvo, e o produto aparece no cardápio
 ```
 
+### O que acontece quando um cliente faz um pedido
+
+```mermaid
+sequenceDiagram
+    actor C as Cliente
+    participant M as menu.html + carrinho
+    participant F as Firestore
+    participant W as WhatsApp da loja
+
+    C->>M: toca em "Adicionar ao Carrinho"
+    M->>M: guarda só id e quantidade (no navegador)
+    C->>M: abre o carrinho, ajusta ou remove itens
+    M->>F: (já lido) preços, nomes e fotos do banco
+    C->>M: preenche nome, telefone, endereço e pagamento
+    M->>M: valida e monta a mensagem do pedido
+    C->>W: toca em "Enviar pedido pelo WhatsApp" (link wa.me)
+    W-->>C: conversa aberta com o pedido pronto para enviar
+```
+
 ### Modelo de dados (Firestore)
 
 | Coleção | ID do documento | Campos | Quem lê | Quem escreve |
 | --- | --- | --- | --- | --- |
 | `produtos` | slug do nome (ex.: `smoky-rings`) | `nome` (até 40), `descricao` (até 160), `precoCentavos`, `categorias` (lista), `imagem`, `ordem`, `ativo`, `destaque`, `criadoEm`, `atualizadoEm` | todos | só admin |
 | `categorias` | ex.: `classicos` | `nome`, `ordem`, `ativo`, `criadoEm` | todos | só admin |
-| `admins` | UID do usuário | `email` (qualquer campo serve) | só o próprio usuário | **ninguém** pelo site (só pelo Console) |
+| `configuracoes` | só o documento `loja` | `whatsapp` (só números, com 55), `pagamentos` (lista), `linkPagamento` (opcional, https), `atualizadoEm` | todos (o cardápio precisa) | só admin |
+| `admins` | UID do usuário | `email`, `criadoEm`, `criadoPor` | o próprio usuário; admins leem a lista | só admin cria e apaga (nunca a si mesmo); ninguém edita |
 
 Detalhes importantes:
 
@@ -180,7 +236,7 @@ Você vai usar o [Console do Firebase](https://console.firebase.google.com) com 
 3. Clique em **Registrar app**. Vai aparecer um bloco `const firebaseConfig = { ... }`.
 4. Abra `assets/js/firebase-config.js` e **substitua os valores** do objeto `firebaseConfig` pelos que você copiou (mantenha o `export const firebaseConfig = { ... }` e apague a linha `measurementId`, se aparecer).
 
-> Essa configuração **não é segredo**. Ela é enviada ao navegador de todo visitante em qualquer site Firebase. Quem protege seus dados são as **regras** (Passo 4) e o **login** (Passo 5 a 8). Veja a seção [Segurança](#6-segurança).
+> Essa configuração **não é segredo**. Ela é enviada ao navegador de todo visitante em qualquer site Firebase. Quem protege seus dados são as **regras** (Passo 4) e o **login** (Passo 5 a 8). Veja a seção [Segurança](#7-segurança).
 
 ### Passo 3: criar o banco de dados (Firestore)
 
@@ -227,6 +283,8 @@ Por padrão, qualquer pessoa que conheça a configuração do seu app consegue c
 
 Você continua podendo criar usuários pelo Console (Passo 6). Só os visitantes é que não conseguem mais se cadastrar.
 
+> **Mantenha desligado no dia a dia.** A única situação em que você precisa ligar de novo é para usar **"Criar conta nova"** na aba *Administradores* do painel (seção 5). Ligue, crie o admin e desligue em seguida. As outras opções (usar o Console, ou "Conta já existe") funcionam com a criação desligada.
+
 ### Passo 8: dar poder de administrador ao seu usuário
 
 Ter login **não** basta para escrever no banco: o usuário também precisa estar na lista de admins.
@@ -236,7 +294,7 @@ Ter login **não** basta para escrever no banco: o usuário também precisa esta
 3. ID do documento: **cole o UID** que você copiou no Passo 6.
 4. Adicione um campo `email` (tipo *string*) com o seu e-mail e **Salvar**.
 
-Pronto: as regras agora reconhecem você como administrador. Para adicionar outro admin no futuro, repita os Passos 6 e 8.
+Pronto: as regras agora reconhecem você como administrador. Para adicionar outros administradores depois, use a aba **Administradores** do painel (seção 5).
 
 ---
 
@@ -254,11 +312,14 @@ Pronto: as regras agora reconhecem você como administrador. Para adicionar outr
 
 ---
 
-## 5. Cadastrar e gerenciar produtos
+## 5. Usar o painel do administrador
 
 1. Abra `http://localhost:5501/html/admin.html` e entre com o e-mail e a senha do Passo 6.
 2. Se aparecer **"Este usuário ainda não é administrador"**, volte ao Passo 8 (o UID aparece na tela para você copiar).
-3. **Primeira vez:** o banco está vazio e aparece o botão **Importar menu inicial**. Clique nele para criar as 7 categorias e os 5 produtos de exemplo. (O botão some depois que há dados.)
+3. O painel tem 5 abas: **Produtos**, **Categorias**, **Loja**, **Minha conta** e **Administradores**. O botão **Ver cardápio**, no topo, abre a página pública.
+4. **Primeira vez:** na aba Produtos o banco está vazio e aparece o botão **Importar menu inicial**. Clique nele para criar as 7 categorias e os 5 produtos de exemplo. (O botão some depois que há dados.)
+
+### Aba Produtos
 
 ### Cadastrar um produto novo (com upload da foto)
 
@@ -275,7 +336,7 @@ No painel, preencha **Novo produto**:
 | Ativo | desmarque para esconder do cardápio | marcado |
 | Destaque | reservado para a página inicial | desmarcado |
 
-Clique em **Salvar produto**. Abra o cardápio: ele já aparece.
+Clique em **Salvar produto**. O botão **Ver cardápio**, no topo do painel, abre a página do cardápio, onde o produto já aparece.
 
 ### Como a foto é tratada (você não precisa editar nada antes)
 
@@ -309,13 +370,104 @@ Todos os cards seguem o mesmo molde, não importa o tamanho do texto: **foto qua
 - **Esconder do cardápio:** clique em *Ativo/Inativo*. Não apaga nada.
 - **Excluir:** botão *Excluir* (pede confirmação e **não dá para desfazer**).
 
+### Aba Categorias
+
+Crie, renomeie e reordene as abas do cardápio (Clássicos, Veganos...).
+
+- **Nova categoria:** nome (até 40 caracteres) e ordem. O ID é gerado do nome.
+- **Editar:** troca nome e ordem. O ID não muda, então os produtos continuam ligados.
+- **Ativa/Inativa:** categoria inativa **some das abas do cardápio** (os produtos continuam existindo).
+- **Excluir:** só é permitido se nenhum produto usa a categoria. A tabela mostra quantos produtos cada categoria tem.
+
+### Aba Loja (pedidos e pagamento)
+
+Aqui você define o que o carrinho usa (detalhes na [seção 6](#6-carrinho-pedidos-e-pagamento)):
+
+- **WhatsApp que recebe os pedidos:** com DDD, por exemplo `(27) 99999-8888`. Sem isso o botão de enviar o pedido fica desativado.
+- **Formas de pagamento:** a lista que aparece para o cliente escolher (até 8). Adicione com o botão ou Enter e remova no ×.
+- **Link de pagamento online (opcional):** se preencher, aparece o botão "Pagar online" no carrinho.
+
+### Aba Minha conta
+
+- **Trocar e-mail:** informe o novo e-mail e a **senha atual**. Enviamos um link de confirmação para o novo endereço e o e-mail só muda depois que você clicar nele.
+- **Trocar senha:** senha atual + nova senha (mínimo de **12 caracteres**) + confirmação.
+
+Por segurança, o Firebase exige que a pessoa tenha entrado há pouco tempo. Se aparecer um aviso pedindo isso, saia do painel, entre de novo e repita.
+
+### Aba Administradores
+
+Lista quem pode mexer no cardápio. Seu próprio usuário aparece com "(você)" e **não pode ser removido por você mesmo** (isso evita ficar sem admin).
+
+- **Enviar link de senha:** manda para o e-mail do admin um link para ele redefinir a senha.
+- **Remover:** tira o poder de admin (a conta continua existindo, mas sem acesso ao painel).
+- **Novo administrador, "Criar conta nova":** informe só o e-mail. O painel cria a conta com uma senha aleatória (que ninguém vê), dá o poder de admin e envia um e-mail para a pessoa **definir a própria senha**. Exige a criação de contas **ligada temporariamente** no Console (Passo 7). Sem isso o painel mostra o passo a passo.
+- **Novo administrador, "Conta já existe":** use quando a conta foi criada no Console. A pessoa entra uma vez no painel, vê a tela "ainda não é administrador" com o UID dela, e te passa o UID. Você cola o UID e o e-mail aqui.
+
+> **Cuidado:** qualquer administrador pode adicionar e remover outros. Dê o acesso só a quem você confia. Se um dia perder o acesso de todos os admins, crie o documento `admins/UID` pelo Console (Passo 8).
+
 ### Cadastro manual pelo Console (alternativa)
 
 Funciona, mas é fácil errar. Em Firestore → Dados → `produtos` → *Adicionar documento*, com os campos da tabela do [modelo de dados](#modelo-de-dados-firestore). `precoCentavos` e `ordem` precisam ser tipo **number** (inteiro), `categorias` do tipo **array** e `ativo` do tipo **boolean**. Pelo Console as regras não são aplicadas, então confira com cuidado.
 
 ---
 
-## 6. Segurança
+## 6. Carrinho, pedidos e pagamento
+
+### Como o cliente faz o pedido
+
+1. No cardápio, toca em **Adicionar ao Carrinho** (o botão confirma com "Adicionado!"). Aparece um botão flutuante com a quantidade e o total.
+2. Abre o carrinho: vê os itens com foto, ajusta a quantidade com **− e +**, e pode **remover um item específico** ou **esvaziar** o carrinho.
+3. Preenche **nome, telefone, endereço e forma de pagamento** (as formas vêm da aba Loja).
+4. Toca em **Enviar pedido pelo WhatsApp**. O WhatsApp abre com a mensagem pronta; o cliente só precisa tocar em enviar.
+
+O carrinho fica salvo no aparelho do cliente: se ele fechar a página e voltar, os itens continuam. Produtos que você desativar ou excluir saem do carrinho sozinhos. Há limite de 20 unidades por produto e 30 produtos diferentes.
+
+### O que chega no seu WhatsApp
+
+```text
+*Novo pedido - BURGUR*
+
+*Itens*
+2x Smoky Rings - R$ 85,80
+1x Grain House - R$ 36,90
+
+*Total: R$ 122,70*
+
+*Cliente*
+Nome: Maria Silva
+Telefone: (27) 99999-8888
+Endereço: Rua das Flores, 123, Centro
+Pagamento: PIX
+```
+
+### Configurar (aba Loja)
+
+1. Preencha o **WhatsApp** da loja. Sem ele o botão de enviar o pedido não funciona (o carrinho avisa o cliente).
+2. Ajuste as **formas de pagamento**. Se você não configurar nada, o carrinho usa: PIX, Cartão de crédito, Cartão de débito e Dinheiro.
+3. (Opcional) Cole um **link de pagamento online**.
+
+### Pagamento online
+
+**Opção A, já pronta: link de pagamento.** Crie um link de pagamento no painel do seu provedor (Mercado Pago, InfinitePay, PagSeguro, Stripe Payment Links, etc.) e cole na aba Loja. Se o seu provedor aceita o valor pelo endereço, use `{total}` (ex.: `87.80`) ou `{total_centavos}` (ex.: `8780`), por exemplo `https://provedor.com/pagar?valor={total}`. Só endereços **https** são aceitos. O botão "Pagar online" aparece no carrinho; depois o cliente envia o pedido pelo WhatsApp.
+
+**Opção B, API de pagamento de verdade (Pix dinâmico, cartão, checkout):** isso **precisa de código no servidor**, porque as chaves secretas do provedor não podem ficar no site. O caminho recomendado:
+
+1. Crie uma função no servidor (Cloud Functions do Firebase, que exige o plano Blaze, ou Vercel/Netlify/Cloudflare Functions).
+2. Ela recebe os itens (`id` e quantidade), **lê os preços no Firestore** (nunca confie no total que vem do navegador), cria a cobrança na API do provedor e devolve o endereço de pagamento.
+3. No site, troque o endereço do botão "Pagar online" por uma chamada a essa função. O ponto exato é a variável `pagamentoUrl` em `assets/js/carrinho-ui.js`.
+4. Configure o *webhook* do provedor para confirmar o pagamento no servidor.
+
+Essa parte **não está incluída**, porque depende do provedor que você escolher.
+
+### Limites do pedido por WhatsApp
+
+- **O pedido não é gravado no Firebase.** Os dados do cliente (nome, telefone, endereço) ficam só no aparelho dele e vão direto para o WhatsApp. Isso evita guardar dados pessoais (LGPD), mas também significa que **não existe histórico de pedidos no painel**: o histórico é a sua conversa do WhatsApp.
+- O total mostrado é calculado no navegador a partir dos preços do banco. Quem mexer no código da página poderia enviar um texto diferente. Para pedidos por WhatsApp isso não é problema, porque **você confere o pedido antes de preparar**.
+- Telefone e endereço são validados no formato (telefone brasileiro com DDD), mas não é possível confirmar que existem.
+
+---
+
+## 7. Segurança
 
 ### O que já está protegido neste código
 
@@ -323,7 +475,14 @@ Funciona, mas é fácil errar. Em Firestore → Dados → `produtos` → *Adicio
 | --- | --- | --- |
 | **Bloqueio por padrão** | `firestore.rules` | qualquer coleção não listada fica inacessível |
 | **Escrita só para admin** | `firestore.rules` (`isAdmin()`) | visitante ou usuário comum alterar o cardápio |
-| **Admin só pelo Console** | regra `admins`: `allow write: if false` | alguém se promover a administrador |
+| **Só admin cria admin** | regras `admins` | alguém se promover a administrador; o `criadoPor` precisa ser quem está logado |
+| **Ninguém edita nem se apaga** | regras `admins` | trocar o e-mail de um admin às escondidas, ou remover a si mesmo e ficar sem acesso |
+| **Config da loja validada** | `configValida()` nas regras | WhatsApp fora do formato, link de pagamento sem https, lista de pagamentos vazia ou gigante |
+| **Troca de e-mail e senha com senha atual** | `conta.js` | alguém com o painel aberto no seu computador trocar sua senha sem saber a atual |
+| **Admin novo define a própria senha** | `admins.js` | você (ou o painel) saber a senha de outra pessoa |
+| **Mensagem do WhatsApp higienizada** | `carrinho.js` (`limparTexto`) | cliente digitar quebras de linha ou `*` para forjar linhas como um "Total" falso |
+| **Link de pagamento só https** | `carrinho.js` + regras | `javascript:` ou endereços sem criptografia no botão "Pagar online" |
+| **Dados do cliente não são gravados** | `carrinho-ui.js` | vazamento de nome, telefone e endereço pelo banco |
 | **Validação de formato no servidor** | `produtoValido()` nas regras | preço negativo, foto fora do padrão, nome ou descrição enormes, campos extras, lixo no banco (vale até para o admin) |
 | **Validação no formulário** | `admin.js` (`lerForm`) | erros antes de chegar ao banco |
 | **Upload validado** | `image.js` + `firestore.rules` | arquivo que não é imagem, foto gigante ou SVG com código: só entram JPG, PNG e WebP, recomprimidos no navegador; as regras só aceitam texto `data:image/webp` ou `jpeg` de até 200 mil caracteres |
@@ -335,7 +494,7 @@ Funciona, mas é fácil errar. Em Firestore → Dados → `produtos` → *Adicio
 
 ### O que VOCÊ precisa fazer (checklist)
 
-- [ ] **Passo 7 feito:** criação de contas desativada. *Sem isso, qualquer pessoa cria uma conta no seu projeto.* (Mesmo assim ela não escreveria no cardápio, porque não está em `admins`, mas o ideal é fechar a porta.)
+- [ ] **Passo 7 feito:** criação de contas desativada. *Sem isso, qualquer pessoa cria uma conta no seu projeto.* (Mesmo assim ela não escreveria no cardápio, porque não está em `admins`, mas o ideal é fechar a porta.) Se ligou para criar um admin pelo painel, **desligue de novo**.
 - [ ] **Senha forte** no usuário admin e verificação em duas etapas na sua conta Google.
 - [ ] **Restringir a chave de API por site** (abaixo).
 - [ ] **Regras publicadas** e testadas no Playground (Passo 4).
@@ -376,13 +535,15 @@ Observe o painel do App Check por alguns dias **antes** de ativar a *aplicação
 
 ### Limites desta versão (seja honesto com você mesmo)
 
-- **Ainda não existe carrinho nem pedidos.** O botão "Adicionar ao Carrinho" é só visual. Quando criar pedidos, crie regras próprias e **não confie no preço enviado pelo navegador**: recalcule o total no servidor (Cloud Functions) ou confira antes de preparar.
+- **Os pedidos não passam pelo seu servidor.** Eles saem do navegador direto para o WhatsApp (seção 6). Se um dia gravar pedidos no banco ou cobrar online, **não confie no preço enviado pelo navegador**: recalcule o total no servidor (Cloud Functions).
+- O número de WhatsApp da loja fica visível para quem abre o site (é preciso para o cliente enviar o pedido).
+- Qualquer administrador pode adicionar e remover outros administradores.
 - Quem tiver a senha do admin altera o cardápio. Use senha única e não a compartilhe.
 - As fotos ficam dentro do Firestore (veja [Onde ficam as fotos](#onde-ficam-as-fotos-e-os-limites)). Isso é ótimo para começar de graça, mas não escala para centenas de produtos.
 
 ---
 
-## 7. Publicar o site (opcional)
+## 8. Publicar o site (opcional)
 
 Qualquer hospedagem de arquivos estáticos serve (Firebase Hosting, Netlify, GitHub Pages...). Com o **Firebase Hosting**, que já vem configurado em `firebase.json`:
 
@@ -393,11 +554,11 @@ firebase use --add                # escolha o seu projeto
 firebase deploy                   # publica o site e as regras
 ```
 
-Depois de publicar, **adicione o endereço novo** (`https://SEU-PROJETO.web.app`) na restrição da chave de API (seção 6). Para publicar só as regras: `firebase deploy --only firestore:rules`.
+Depois de publicar, **adicione o endereço novo** (`https://SEU-PROJETO.web.app`) na restrição da chave de API (seção 7). Para publicar só as regras: `firebase deploy --only firestore:rules`.
 
 ---
 
-## 8. Problemas comuns
+## 9. Problemas comuns
 
 | Sintoma | Causa provável | O que fazer |
 | --- | --- | --- |
@@ -411,8 +572,16 @@ Depois de publicar, **adicione o endereço novo** (`https://SEU-PROJETO.web.app`
 | "Formato não aceito" ao escolher a foto | arquivo HEIC, GIF, SVG ou outro tipo | exporte como JPG, PNG ou WebP |
 | "Essa foto ficou pesada demais" | foto com muitos detalhes que não comprime o bastante | escolha outra ou diminua a imagem antes |
 | "Não consegui abrir essa foto" | arquivo corrompido | abra e salve de novo em JPG |
-| Erro 403 / "referer not allowed" | restrição da chave de API sem o seu endereço | adicione o endereço (seção 6) |
+| Erro 403 / "referer not allowed" | restrição da chave de API sem o seu endereço | adicione o endereço (seção 7) |
 | `permission-denied` ao importar o menu inicial | usuário não é admin | Passo 8 |
+| Botão "Enviar pedido pelo WhatsApp" cinza e aviso "não configurou o WhatsApp" | falta o número na aba Loja | preencha o WhatsApp e salve |
+| Clico em enviar o pedido e aparecem avisos em vermelho | algum dado do cliente está vazio ou fora do formato | corrija o campo indicado (telefone precisa de DDD) |
+| O botão "Pagar online" não aparece | link vazio, sem `https://` ou carrinho vazio | revise o link na aba Loja |
+| Novo admin: "criação de contas está desativada" | Passo 7 ainda ativo | ligue por alguns minutos, crie o admin e desligue; ou use "Conta já existe" |
+| Novo admin: "Esse e-mail já tem uma conta" | a conta já foi criada antes | use "Conta já existe" com o UID da pessoa |
+| O e-mail de senha do novo admin não chegou | caixa de spam, ou e-mail digitado errado | olhe o spam e use "Enviar link de senha" na lista |
+| Trocar e-mail/senha pede para entrar de novo | o Firebase exige login recente | saia do painel, entre e repita |
+| A categoria sumiu do cardápio | ela está **Inativa** na aba Categorias | clique em Inativa para reativar |
 
 ---
 
@@ -420,5 +589,7 @@ Depois de publicar, **adicione o endereço novo** (`https://SEU-PROJETO.web.app`
 
 - Textos que vêm do banco entram na página **só** com `textContent` (função `el()` em `utils.js`). Nunca use `innerHTML` com dados do banco.
 - Todo valor do campo `imagem` passa por `imagemSrc()` (`utils.js`) antes de virar `<img src>`.
+- As regras do carrinho (totais, validação, texto do WhatsApp) ficam em `carrinho.js`, **sem nada de tela**. A tela fica em `carrinho-ui.js`. Mexa em preço e mensagem no primeiro, em botões e layout no segundo.
+- Cada aba do painel tem seu arquivo em `assets/js/admin/`. Para criar uma aba nova: um painel no `admin.html`, um módulo novo e uma linha em `ABAS` no `admin.js`.
 - A versão do SDK do Firebase (`13.4.0`) aparece em `firebase-config.js` (3 vezes) e em `firebase-admin.js` (1 vez). Para atualizar, troque nos 4 lugares.
 - O Firestore usado é o **Lite** (menor e mais rápido de carregar). Se um dia precisar de atualização em tempo real (`onSnapshot`), troque o import por `firebase-firestore.js`.

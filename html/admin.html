@@ -4,12 +4,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex, nofollow">
+    <meta name="description"
+        content="BURGUR, a lanchonete de hambúrguer orgânico favorita de Nova York. Peça online ou venha nos visitar hoje.">
     <meta name="theme-color" content="#1E1E1E">
 
-    <link rel="stylesheet" href="../assets/css/admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Sofia+Sans:ital,wght@0,1..1000;1,1..1000&display=swap"
+        rel="stylesheet">
 
-    <title>BURGUR - Admin</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/responsive.css">
+
+    <title>BURGUR</title>
 
     <link rel="icon" type="image/svg+xml" href="../assets/img/logo/favicon/favicon.svg">
     <link rel="icon" type="image/x-icon" href="../assets/img/logo/favicon/favicon.ico">
@@ -18,125 +26,163 @@
 </head>
 
 <body>
-    <main class="admin">
-        <header class="topbar">
-            <h1>BURGUR · Admin</h1>
+    <!-- header -->
+    <header>
+        <!-- logo -->
+        <div class="header-logo">
+            <a class="header-link-logo" href="../index.html">
+                <img src="../assets/img/logo/logo-burgur.svg" alt="logo-burgur" height="48">
+            </a>
+        </div>
 
-            <a class="btn-link" href="./menu.html" target="_blank" rel="noopener">Ver cardápio</a>
-        </header>
+        <nav>
+            <!-- links -->
+            <div class="nav-link">
+                <a class="nav-link-about" href="#">Sobre</a>
+                <a class="nav-link-menu" href="./menu.html">Menu</a>
+            </div>
 
-        <!-- login -->
-        <section id="login-box" class="card">
-            <h2>Entrar</h2>
+            <!-- button -->
+            <a class="nav-button" href="">Peça Online</a>
+        </nav>
+    </header>
 
-            <form id="login-form">
-                <label for="email-input">E-mail</label>
-                <input type="email" id="email-input" autocomplete="username" required>
+    <!-- main -->
+    <main>
+        <!-- menu-bar -->
+        <section class="menu-bar" id="menu-bar" aria-label="Categorias do menu"></section>
 
-                <label for="senha-input">Senha</label>
-                <input type="password" id="senha-input" autocomplete="current-password" required>
-
-                <button type="submit">Entrar</button>
-
-                <p id="login-error" class="err" role="alert" hidden></p>
-            </form>
+        <!-- menu-item -->
+        <section class="menu-item" id="menu-items" aria-live="polite">
+            <noscript>
+                <p class="menu-status">Ative o JavaScript para ver o menu.</p>
+            </noscript>
         </section>
-
-        <!-- painel (depois do login) -->
-        <section id="panel" hidden>
-            <div class="panel-bar">
-                <span>Logado como <strong id="user-email"></strong></span>
-                <button type="button" id="logout-btn" class="mini">Sair</button>
-            </div>
-
-            <!-- logado, mas ainda não é admin -->
-            <div id="not-admin" class="card" hidden>
-                <h2>Este usuário ainda não é administrador</h2>
-                <p>No Console do Firebase, abra <strong>Firestore Database</strong>, crie a coleção
-                    <code>admins</code> e um documento com o ID abaixo (qualquer campo, por exemplo
-                    <code>email</code>). Depois atualize esta página.
-                </p>
-                <p>Seu UID: <code id="uid"></code></p>
-            </div>
-
-            <!-- área do administrador -->
-            <div id="admin-area" hidden>
-                <div id="seed-box" class="card" hidden>
-                    <h2>Banco vazio</h2>
-                    <p>Importe o menu inicial (categorias e 5 produtos) para começar.</p>
-                    <button type="button" id="seed-btn">Importar menu inicial</button>
-                </div>
-
-                <form id="produto-form" class="card">
-                    <h2 id="form-title">Novo produto</h2>
-
-                    <label for="nome">Nome</label>
-                    <input type="text" id="nome" maxlength="40" required>
-
-                    <label for="descricao">Descrição (ingredientes, até 160 caracteres)</label>
-                    <textarea id="descricao" maxlength="160" rows="3" required></textarea>
-
-                    <div class="row">
-                        <div>
-                            <label for="preco">Preço (R$)</label>
-                            <input type="text" id="preco" inputmode="decimal" placeholder="42,90" required>
-                        </div>
-                        <div>
-                            <label for="ordem">Ordem no menu</label>
-                            <input type="number" id="ordem" min="0" step="1" value="1" required>
-                        </div>
-                    </div>
-
-                    <label for="imagem-file">Foto do produto</label>
-                    <div class="upload">
-                        <img id="img-preview" alt="Prévia da foto" width="120" height="120" hidden>
-                        <div>
-                            <input type="file" id="imagem-file" accept="image/jpeg,image/png,image/webp">
-                            <small id="img-info"></small>
-                        </div>
-                    </div>
-
-                    <fieldset>
-                        <legend>Categorias</legend>
-                        <div id="cat-checkboxes"></div>
-                    </fieldset>
-
-                    <div class="row">
-                        <label class="check"><input type="checkbox" id="ativo" checked> Ativo (aparece no menu)</label>
-                        <label class="check"><input type="checkbox" id="destaque"> Destaque</label>
-                    </div>
-
-                    <div class="row">
-                        <button type="submit" id="save-btn">Salvar produto</button>
-                        <button type="button" id="cancel-btn" class="secundario" hidden>Cancelar edição</button>
-                    </div>
-                </form>
-
-                <div class="card">
-                    <h2>Produtos</h2>
-
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Nome</th>
-                                    <th>Preço</th>
-                                    <th>Categorias</th>
-                                    <th>Status</th>
-                                    <th>Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody id="produtos-body"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <div id="log" aria-live="polite"></div>
     </main>
 
-    <script type="module" src="../assets/js/admin.js"></script>
+    <!-- footer -->
+    <footer>
+        <!-- links -->
+        <section class="links">
+            <!-- logo -->
+            <div class="logo-footer">
+                <img src="../assets/img/logo/logo-burgur.svg" alt="logo-burgur">
+            </div>
+
+            <!-- links -->
+            <div class="links-footer">
+                <!-- more -->
+                <div class="links-links">
+                    <h4>Mais</h4>
+
+                    <div class="links-a-text">
+                        <a href="#">
+                            <h6>Sobre</h6>
+                        </a>
+                        <a href="./menu.html">
+                            <h6>Menu</h6>
+                        </a>
+                        <a href="#">
+                            <h6>Localização</h6>
+                        </a>
+                        <a href="#">
+                            <h6>Privacidade</h6>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- hours -->
+                <div class="links-links">
+                    <h4>Horário de Funcionamento</h4>
+
+                    <div class="links-a-text">
+                        <h6>Aberto das 11h às</h6>
+                        <h6>23h todos os dias</h6>
+                    </div>
+                </div>
+
+                <!-- newslatter -->
+                <div class="links-input">
+                    <h4>Inscreva-se na nossa newsletter</h4>
+
+                    <input type="email" name="email" aria-label="Seu e-mail para a newsletter" placeholder="ENVIAR">
+                </div>
+            </div>
+        </section>
+
+        <!-- copyright -->
+        <section class="copyright">
+            <h6>© Direitos Autorais - BURGUR</h6>
+
+            <h6>Política de Privacidade</h6>
+        </section>
+    </footer>
+
+    <!-- carrinho: botão flutuante -->
+    <button type="button" class="cart-open" id="cart-open" aria-haspopup="dialog" aria-controls="cart" hidden>
+        <span>Carrinho</span>
+        <span class="cart-count" id="cart-count">0</span>
+        <span id="cart-mini-total">R$ 0,00</span>
+    </button>
+
+    <!-- carrinho: painel lateral -->
+    <div class="cart-overlay" id="cart-overlay"></div>
+
+    <aside class="cart" id="cart" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+        <div class="cart-head">
+            <h3 id="cart-title">Seu pedido</h3>
+            <button type="button" class="cart-close" id="cart-close" aria-label="Fechar carrinho">&times;</button>
+        </div>
+
+        <div class="cart-scroll">
+            <p class="cart-empty" id="cart-empty">Seu carrinho está vazio. Escolha um lanche no cardápio.</p>
+
+            <ul class="cart-items" id="cart-items"></ul>
+
+            <div class="cart-total" id="cart-total-row">
+                <span>Total</span>
+                <strong id="cart-total">R$ 0,00</strong>
+            </div>
+
+            <button type="button" class="cart-clear" id="cart-clear">Esvaziar carrinho</button>
+
+            <form class="cart-form" id="cart-form" novalidate>
+                <h4>Seus dados</h4>
+
+                <label for="cliente-nome">Nome</label>
+                <input type="text" id="cliente-nome" maxlength="60" autocomplete="name">
+                <small class="field-error" id="erro-nome"></small>
+
+                <label for="cliente-telefone">Telefone (WhatsApp)</label>
+                <input type="tel" id="cliente-telefone" maxlength="20" inputmode="tel" autocomplete="tel"
+                    placeholder="(27) 99999-8888">
+                <small class="field-error" id="erro-telefone"></small>
+
+                <label for="cliente-endereco">Endereço de entrega</label>
+                <textarea id="cliente-endereco" rows="2" maxlength="200" autocomplete="street-address"
+                    placeholder="Rua, número, bairro e complemento"></textarea>
+                <small class="field-error" id="erro-endereco"></small>
+
+                <label for="cliente-pagamento">Forma de pagamento</label>
+                <select id="cliente-pagamento"></select>
+                <small class="field-error" id="erro-pagamento"></small>
+            </form>
+        </div>
+
+        <div class="cart-foot">
+            <p class="cart-aviso" id="cart-aviso" role="status"></p>
+
+            <a class="cart-send" id="cart-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
+                Enviar pedido pelo WhatsApp
+            </a>
+
+            <a class="cart-pay" id="cart-pagar" href="#" target="_blank" rel="noopener noreferrer" hidden>
+                Pagar online
+            </a>
+        </div>
+    </aside>
+
+    <script type="module" src="../assets/js/menu.js"></script>
 </body>
 
 </html>

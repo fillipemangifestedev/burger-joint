@@ -1,5 +1,5 @@
 /* ================================================
- ADMIN (html/admin.html)
+ ADMIN (html/admin.html) - CSS independente do site
    ================================================ */
 
 * {
@@ -106,7 +106,7 @@ code {
     background: #111;
 }
 
-/* form */
+/* formulários */
 form {
     display: flex;
     flex-direction: column;
@@ -188,7 +188,7 @@ fieldset {
     flex: 1 1 160px;
 }
 
-/* button */
+/* botões */
 button {
     font-size: 1rem;
     font-weight: 700;
@@ -247,7 +247,7 @@ button.perigo {
     font-size: .9rem;
 }
 
-/* photo upload */
+/* upload da foto */
 .upload {
     display: flex;
     flex-wrap: wrap;
@@ -304,7 +304,7 @@ small {
     color: #aaa;
 }
 
-/* table */
+/* tabela */
 .table-wrap {
     overflow-x: auto;
 }
@@ -331,7 +331,7 @@ th {
     color: #aaa;
 }
 
-tr.inativo td:not(:last-child):not(:nth-last-child(2)) {
+tr.inativo td:not(.col-status):not(.col-acoes) {
     opacity: .5;
 }
 
@@ -352,12 +352,23 @@ tr.inativo td:not(:last-child):not(:nth-last-child(2)) {
     object-fit: cover;
 }
 
-.acoes {
-    display: flex;
-    gap: 8px;
+td {
+    vertical-align: middle;
 }
 
-/* messages */
+.col-status,
+.col-acoes {
+    white-space: nowrap;
+}
+
+.acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+/* mensagens */
 #log {
     position: sticky;
     bottom: 0;
@@ -383,4 +394,91 @@ tr.inativo td:not(:last-child):not(:nth-last-child(2)) {
 
 .info {
     color: #90caf9;
+}
+
+/* abas */
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin-bottom: 20px;
+}
+
+.tab {
+    font-size: .9rem;
+
+    padding: 10px 18px;
+
+    border: 1px solid #333;
+    border-radius: 999px;
+
+    color: #e9e3dc;
+
+    background: #111;
+}
+
+.tab[aria-selected="true"] {
+    border-color: #d1ef53;
+
+    color: #1e1e1e;
+
+    background: #d1ef53;
+}
+
+.tab:hover:not([aria-selected="true"]) {
+    color: #1e1e1e;
+
+    background: #f2a33a;
+}
+
+.tabpanel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* formas de pagamento */
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    list-style: none;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 6px 8px 6px 14px;
+
+    font-size: .85rem;
+
+    border: 1px solid #333;
+    border-radius: 999px;
+
+    background: #1a1a1a;
+}
+
+.chip-x {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+
+    font-size: 1rem;
+    line-height: 1;
+
+    border-radius: 50%;
+
+    color: #fff;
+
+    background: #c0392b;
+}
+
+.radios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
 }

@@ -88,7 +88,7 @@
 /* ---------- ate 768px (tablet pequeno) ---------- */
 @media (max-width: 768px) {
 
-  /* fluid typography (tokens usados em todo o site) */
+  /* fluid typography */
   :root {
     --font-size107: clamp(2rem, 10.5vw, 5.125rem);
     --font-size70: clamp(1.5rem, 7.5vw, 3.5rem);
@@ -374,3 +374,25 @@
 
 /*================================================================================= */
 /* menu.html */
+
+/* ---------- ate 480px (celular) ---------- */
+@media (max-width: 480px) {
+
+  /* carrinho */
+  .cart-open {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+
+    justify-content: center;
+  }
+
+  .cart-head,
+  .cart-scroll {
+    padding-inline: 16px;
+  }
+
+  .cart-foot {
+    padding-inline: 16px;
+  }
+}
