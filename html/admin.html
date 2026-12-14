@@ -16,6 +16,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/logo/favicon/favicon-32x32.png">
     <link rel="apple-touch-icon" href="../assets/img/logo/favicon/apple-touch-icon.png">
 </head>
+</head>
 
 <body>
     <main class="admin">
@@ -66,6 +67,8 @@
                         aria-controls="aba-produtos" aria-selected="true">Produtos</button>
                     <button type="button" role="tab" class="tab" id="tab-categorias" data-aba="categorias"
                         aria-controls="aba-categorias" aria-selected="false">Categorias</button>
+                    <button type="button" role="tab" class="tab" id="tab-inicio" data-aba="inicio"
+                        aria-controls="aba-inicio" aria-selected="false">Página inicial</button>
                     <button type="button" role="tab" class="tab" id="tab-loja" data-aba="loja" aria-controls="aba-loja"
                         aria-selected="false">Loja</button>
                     <button type="button" role="tab" class="tab" id="tab-conta" data-aba="conta"
@@ -191,6 +194,100 @@
                     </div>
                 </section>
 
+                <!-- ===== aba: página inicial ===== -->
+                <section class="tabpanel" role="tabpanel" id="aba-inicio" aria-labelledby="tab-inicio" hidden>
+                    <div id="home-import-box" class="card" hidden>
+                        <h2>Página inicial ainda sem conteúdo no banco</h2>
+                        <p>Hoje o <code>index.html</code> mostra imagens e textos fixos. Importe esse conteúdo para
+                            poder editá-lo aqui.</p>
+                        <button type="button" id="home-import-btn">Importar conteúdo atual do site</button>
+                    </div>
+
+                    <div class="card">
+                        <h2>Slides (faixa de imagens que corre no topo) <small class="inline"
+                                id="slides-contador"></small></h2>
+                        <p>A faixa passa sozinha, sem pausar. Use ◀ ▶ para mudar a ordem. As fotos são cortadas em
+                            retrato (5:7).</p>
+                        <ul class="thumbs" id="slides-lista"></ul>
+                        <label for="slide-file">Adicionar slides (pode escolher vários arquivos)</label>
+                        <input type="file" id="slide-file" accept="image/jpeg,image/png,image/webp" multiple>
+                        <input type="file" id="slide-trocar-file" accept="image/jpeg,image/png,image/webp" hidden>
+                    </div>
+
+                    <form id="carrossel-form" class="card">
+                        <h2>Carrossel de frases</h2>
+                        <p>As frases em letras grandes que correm no meio da página (até 6, com até 80 caracteres cada).
+                        </p>
+                        <ul class="chips" id="carrossel-frases"></ul>
+                        <div class="row">
+                            <div>
+                                <input type="text" id="carrossel-novo" maxlength="80"
+                                    placeholder="Ex.: “o melhor hambúrguer da cidade”">
+                            </div>
+                            <button type="button" id="carrossel-add" class="secundario">Adicionar</button>
+                        </div>
+                        <div class="row">
+                            <button type="submit" id="carrossel-save-btn">Salvar frases</button>
+                        </div>
+                    </form>
+
+                    <form id="destaque-form" class="card">
+                        <h2 id="destaque-form-title">Novo card</h2>
+                        <p>Os cards grandes com foto, título e o link "pedir online". Esse link pode adicionar um
+                            produto ao carrinho e abrir o carrinho direto.</p>
+
+                        <label for="destaque-titulo">Título</label>
+                        <input type="text" id="destaque-titulo" maxlength="40" required>
+
+                        <label for="destaque-descricao">Descrição (até 120 caracteres)</label>
+                        <textarea id="destaque-descricao" maxlength="120" rows="2" required></textarea>
+
+                        <label for="destaque-file">Foto do card</label>
+                        <div class="upload">
+                            <img id="destaque-preview" alt="Prévia da foto" width="120" height="137" hidden>
+                            <div>
+                                <input type="file" id="destaque-file" accept="image/jpeg,image/png,image/webp">
+                                <small id="destaque-info"></small>
+                            </div>
+                        </div>
+
+                        <label for="destaque-produto">Ao clicar em "pedir online"</label>
+                        <select id="destaque-produto"></select>
+
+                        <div class="row">
+                            <div>
+                                <label for="destaque-ordem">Ordem</label>
+                                <input type="number" id="destaque-ordem" min="0" step="1" value="1" required>
+                            </div>
+                            <label class="check"><input type="checkbox" id="destaque-ativo" checked> Ativo (aparece no
+                                site)</label>
+                        </div>
+
+                        <div class="row">
+                            <button type="submit" id="destaque-save-btn">Salvar card</button>
+                            <button type="button" id="destaque-cancel-btn" class="secundario" hidden>Cancelar
+                                edição</button>
+                        </div>
+                    </form>
+
+                    <div class="card">
+                        <h2>Cards cadastrados</h2>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Card</th>
+                                        <th>Link "pedir online"</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="destaques-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
                 <!-- ===== aba: loja (pedidos e pagamento) ===== -->
                 <section class="tabpanel" role="tabpanel" id="aba-loja" aria-labelledby="tab-loja" hidden>
                     <form id="loja-form" class="card">
@@ -285,27 +382,24 @@
                     </div>
 
                     <form id="admin-form" class="card">
-                        <h2>Novo administrador</h2>
+                        <h2 id="admin-form-title">Novo administrador</h2>
+                        <p>Dá o poder de administrador a uma conta que <strong>já existe</strong>. O painel não cria
+                            contas:
+                            novas contas só podem ser criadas no Console do Firebase (Authentication → Usuários).</p>
 
-                        <div class="radios">
-                            <label class="check"><input type="radio" name="admin-modo" value="criar" checked> Criar
-                                conta nova</label>
-                            <label class="check"><input type="radio" name="admin-modo" value="existente"> Conta já
-                                existe</label>
-                        </div>
-
-                        <label for="admin-email">E-mail</label>
+                        <label for="admin-email">E-mail da conta</label>
                         <input type="email" id="admin-email" autocomplete="off" required>
 
-                        <div id="admin-uid-box" hidden>
-                            <label for="admin-uid">UID da conta</label>
-                            <input type="text" id="admin-uid" autocomplete="off" maxlength="128">
-                        </div>
-
-                        <small id="admin-dica"></small>
+                        <label for="admin-uid">UID da conta</label>
+                        <input type="text" id="admin-uid" autocomplete="off" maxlength="128" required>
+                        <small>Onde achar o UID: Console → Authentication → Usuários (coluna "UID do usuário"). Ou peça
+                            para a pessoa
+                            entrar neste painel: a tela "ainda não é administrador" mostra o UID dela.</small>
 
                         <div class="row">
                             <button type="submit" id="admin-save-btn">Adicionar administrador</button>
+                            <button type="button" id="admin-cancel-btn" class="secundario" hidden>Cancelar
+                                edição</button>
                         </div>
                     </form>
                 </section>

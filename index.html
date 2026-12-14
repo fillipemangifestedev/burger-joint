@@ -23,9 +23,21 @@
     <link rel="icon" type="image/x-icon" href="./assets/img/logo/favicon/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="./assets/img/logo/favicon/favicon-32x32.png">
     <link rel="apple-touch-icon" href="./assets/img/logo/favicon/apple-touch-icon.png">
+
+    <!-- sem JavaScript, mostra o conteúdo fixo na hora -->
+    <noscript>
+        <style>
+            .home-loading .slide-img,
+            .home-loading .example,
+            .home-loading .carousel {
+                opacity: 1;
+                animation: none;
+            }
+        </style>
+    </noscript>
 </head>
 
-<body>
+<body class="home-loading">
     <!-- header -->
     <header>
         <!-- logo -->
@@ -38,7 +50,7 @@
         <nav>
             <!-- links -->
             <div class="nav-link">
-                <a class="nav-link-about" href="./html/about.html">Sobre</a>
+                <a class="nav-link-about" href="#">Sobre</a>
                 <a class="nav-link-menu" href="./html/menu.html">Menu</a>
             </div>
 
@@ -220,13 +232,7 @@
                     <h4>Mais</h4>
 
                     <div class="links-a-text">
-                        <a href="./html/admin.html">
-                            <h6>Admin</h6>
-                        </a>
-                        <a href="./index.html">
-                            <h6>Início</h6>
-                        </a>
-                        <a href="./html/about.html">
+                        <a href="#">
                             <h6>Sobre</h6>
                         </a>
                         <a href="./html/menu.html">
@@ -234,6 +240,9 @@
                         </a>
                         <a href="#">
                             <h6>Localização</h6>
+                        </a>
+                        <a href="#">
+                            <h6>Privacidade</h6>
                         </a>
                     </div>
                 </div>
@@ -264,6 +273,7 @@
             <h6>Política de Privacidade</h6>
         </section>
     </footer>
+    <script type="module" src="./assets/js/home.js"></script>
 </body>
 
 </html>
