@@ -44,6 +44,7 @@ body {
     justify-content: space-between;
 }
 
+/* link com a mesma cara dos botões */
 .btn-link {
     font-size: .9rem;
     font-weight: 700;
@@ -438,7 +439,7 @@ td {
     gap: 20px;
 }
 
-/* formas de pagamento */
+/* formas de pagamento (loja) */
 .chips {
     display: flex;
     flex-wrap: wrap;
@@ -481,4 +482,62 @@ td {
     display: flex;
     flex-wrap: wrap;
     gap: 8px 24px;
+}
+
+/* página inicial: miniaturas dos slides */
+.thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-bottom: 8px;
+
+    list-style: none;
+}
+
+.thumb-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+
+    padding: 8px;
+
+    border: 1px solid #333;
+    border-radius: 10px;
+
+    background: #1a1a1a;
+}
+
+.thumb-card img {
+    width: 100px;
+    height: 140px;
+
+    border-radius: 6px;
+
+    object-fit: cover;
+}
+
+small.inline {
+    display: inline;
+
+    margin-left: 8px;
+
+    font-weight: 400;
+}
+
+select {
+    font: inherit;
+    font-size: .9rem;
+
+    padding: 12px;
+
+    width: 100%;
+
+    border: 1px solid #333;
+    border-radius: 6px;
+
+    color: #eee;
+
+    background: #1a1a1a;
 }

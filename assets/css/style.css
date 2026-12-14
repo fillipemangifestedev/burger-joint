@@ -935,7 +935,7 @@ footer {
     padding: 100px 0;
 }
 
-/* ---------- card padrão do produto ----------*/
+/* ---------- card padrão do produto ---------- */
 .menu-grid {
     display: flex;
     flex-direction: column;
@@ -1200,6 +1200,7 @@ body.no-scroll {
     display: flex;
     flex: 1;
     flex-direction: column;
+
     gap: 20px;
 
     padding: 24px;
@@ -1215,6 +1216,7 @@ body.no-scroll {
 .cart-items {
     display: flex;
     flex-direction: column;
+
     gap: 18px;
 
     list-style: none;
@@ -1223,6 +1225,7 @@ body.no-scroll {
 .cart-item {
     display: grid;
     grid-template-columns: 72px 1fr;
+
     gap: 14px;
 }
 
@@ -1254,12 +1257,14 @@ body.no-scroll {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+
     gap: 10px;
 }
 
 .cart-qty {
     display: inline-flex;
     align-items: center;
+
     gap: 4px;
 
     border: 2px solid var(--background-color-inkwell-inception);
@@ -1342,6 +1347,7 @@ body.no-scroll {
 .cart-form {
     display: flex;
     flex-direction: column;
+
     gap: 6px;
 
     font-family: var(--font-family-inter);
@@ -1394,6 +1400,7 @@ body.no-scroll {
     outline-offset: 2px;
 }
 
+/* rodapé com os botões de envio */
 .cart-foot {
     display: flex;
     flex-direction: column;
@@ -1456,5 +1463,29 @@ body.no-scroll {
     .cart,
     .cart-overlay {
         transition: none;
+    }
+}
+
+
+/* ========================================= */
+/* página inicial: conteúdo vindo do banco   */
+/* ========================================= */
+.slide-img,
+.example,
+.carousel {
+    transition: opacity 0.35s ease;
+}
+
+.home-loading .slide-img,
+.home-loading .example,
+.home-loading .carousel {
+    opacity: 0;
+
+    animation: home-reveal 0.35s ease 3s forwards;
+}
+
+@keyframes home-reveal {
+    to {
+        opacity: 1;
     }
 }

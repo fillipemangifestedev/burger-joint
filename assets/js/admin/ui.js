@@ -3,13 +3,12 @@ import { el } from "../utils.js";
 
 export const $ = (id) => document.getElementById(id);
 
-
 export const ctx = {
     state: { categorias: [], produtos: [], uid: null, email: null },
     recarregar: async () => { }
 };
 
-
+/** Mensagem no rodapé do painel. tipo: "ok" | "err" | "info". */
 export function say(msg, tipo = "info") {
     $("log").replaceChildren(el("p", { class: tipo }, msg));
 }
@@ -25,13 +24,11 @@ const ERROS = {
     "auth/email-already-in-use": "Esse e-mail já tem uma conta.",
     "auth/weak-password": "Senha fraca demais. Use pelo menos 12 caracteres.",
     "auth/user-not-found": "Não existe conta com esse e-mail.",
-    "auth/operation-not-allowed": "Essa operação não está ativada no Firebase (Authentication → Método de login).",
-    "auth/admin-restricted-operation":
-        "A criação de contas está desativada no Console. Ative por alguns minutos em Authentication → Configurações → Ações do usuário, " +
-        "crie o admin e desative de novo. Ou crie a conta direto no Console e use a opção \"Conta já existe\"."
+    "auth/operation-not-allowed": "Essa operação não está ativada no Firebase (Authentication → Método de login)."
 };
 
 export const friendly = (e) => ERROS[e.code] || `Erro inesperado: ${e.code || e.message}`;
 
+/** Botões de ação de uma linha de tabela, agrupados para ficarem alinhados. */
 export const botaoMini = (texto, acao, id, extra = "") =>
     el("button", { type: "button", class: `mini ${extra}`.trim(), "data-acao": acao, "data-id": id }, texto);
