@@ -64,7 +64,7 @@ function selectCategory(id) {
     barEl.querySelector(`[data-categoria="${id}"]`)?.focus({ preventScroll: true });
 }
 
-/* ---------- eventos ---------- */
+/* ---------- eventos (delegação: 1 listener para a barra toda) ---------- */
 barEl.addEventListener("click", (e) => {
     const tab = e.target.closest("[data-categoria]");
     if (tab) selectCategory(tab.dataset.categoria);
@@ -78,7 +78,7 @@ barEl.addEventListener("keydown", (e) => {
     selectCategory(tab.dataset.categoria);
 });
 
-/* ---------- botão "Adicionar ao Carrinho"---------- */
+/* ---------- botão "Adicionar ao Carrinho" ---------- */
 itemsEl.addEventListener("click", (e) => {
     const botao = e.target.closest("[data-produto]");
     if (!botao) return;
@@ -93,6 +93,7 @@ itemsEl.addEventListener("click", (e) => {
 });
 
 /* ---------- configurações da loja (WhatsApp, formas de pagamento) ---------- */
+
 async function carregarLoja() {
     let cfg = {};
     try {
@@ -109,6 +110,21 @@ async function carregarLoja() {
         pagamentos: pagamentos.length ? pagamentos : PAGAMENTOS_PADRAO,
         linkPagamento: typeof cfg.linkPagamento === "string" ? cfg.linkPagamento : ""
     };
+}
+
+/* ---------- links vindos de fora (ex.: "pedir online" da página inicial) ----------*/
+
+function abrirPorLink(painel) {
+    const params = new URLSearchParams(location.search);
+    if (!params.has("add") && !params.has("carrinho")) return;
+    const id = params.get("add");
+    if (id && state.produtos.some((p) => p.id === id)) {
+        carrinho.adicionar(id);
+        painel.abrir();
+    } else if (params.get("carrinho") === "1") {
+        painel.abrir();
+    }
+    history.replaceState(null, "", location.pathname);
 }
 
 /* ---------- carga dos dados ---------- */
@@ -134,7 +150,8 @@ async function loadMenu() {
         renderItems();
 
         carrinho.sincronizar(new Set(state.produtos.map((p) => p.id)));
-        iniciarCarrinhoUI({ carrinho, produtos: state.produtos, loja });
+        const painel = iniciarCarrinhoUI({ carrinho, produtos: state.produtos, loja });
+        abrirPorLink(painel);
     } catch (error) {
         console.error("Erro ao carregar o menu do Firestore:", error);
         showStatus("Não foi possível carregar o menu agora. Tente novamente em instantes.");

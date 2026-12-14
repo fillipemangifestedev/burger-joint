@@ -1,4 +1,4 @@
-// ─── MAIN MENU (usado pelo botão "Importar menu inicial" do painel admin) ──────
+// ─── MENU INICIAL (usado pelo botão "Importar menu inicial" do painel admin) ──────
 
 export const categorias = [
     { id: "classicos", nome: "Clássicos", ordem: 1 },
@@ -37,3 +37,28 @@ export const produtos = [
         descricao: "Pão brioche com gergelim, 3 hambúrgueres de carne bovina, queijo derretido, bacon crocante e cebola caramelizada. Acompanha batata frita."
     },
 ];
+
+// ─── CONTEÚDO INICIAL DA PÁGINA INICIAL (botão "Importar conteúdo atual do site") ──
+
+export const slidesIniciais = [
+    "Burger_combo_and_fries_sharing_0bc780fe.png",
+    "Burger_combo_with_fries_a68c8264.png",
+    "Burger_combo_with_fries_and_15d6bdff.png",
+    "Burger_combo_with_fries_and_c549151c.png",
+    "Three_different_burgers_side_by_ffacf52c.png"
+].map((nome) => `assets/img/burguer/combos/${nome}`);
+
+export const destaquesIniciais = [
+    {
+        titulo: "Smoky Rings", produtoId: "smoky-rings",
+        descricao: "Burger suculento coberto com cheddar derretido, anéis de cebola crocantes e molho barbecue.",
+        imagem: "assets/img/burguer/normal/BBQ_burger_with_fries_7bd544e1.jpg"
+    },
+    {
+        titulo: "Triple Stack", produtoId: "triple-stack",
+        descricao: "Três camadas de carne, três de queijo e bacon crocante. É o maior da casa e vem com batata.",
+        imagem: "assets/img/burguer/normal/Cheeseburger_with_bacon_and_fries_130d1c3f.jpg"
+    }
+];
+
+export const carrosselInicial = ["“o melhor hambúrguer que eu já comi”"];

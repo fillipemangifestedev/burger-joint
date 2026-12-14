@@ -14,7 +14,6 @@ const ui = {
 
 const DICA_IMAGEM = "JPG, PNG ou WebP. A foto é cortada em quadrado e reduzida automaticamente.";
 
-
 const form = { editandoId: null, imagem: null };
 
 /* ---------- importar menu inicial (só se o banco estiver vazio) ---------- */
@@ -43,7 +42,6 @@ $("seed-btn").addEventListener("click", async () => {
 export function renderizarProdutos() {
     const { categorias, produtos } = ctx.state;
     ui.seedBox.hidden = produtos.length > 0 || categorias.length > 0;
-
 
     const marcadas = new Set([...ui.catBox.querySelectorAll("input:checked")].map((c) => c.value));
     ui.catBox.replaceChildren(...categorias.map((c) =>
@@ -146,7 +144,7 @@ ui.imgFile.addEventListener("change", async () => {
     try {
         const r = await processarImagem(file);
         form.imagem = r.dataUrl;
-        mostrarPreview(r.dataUrl, `Prévia: ${r.lado}×${r.lado} px, ${r.kb} KB, ${r.formato}.`);
+        mostrarPreview(r.dataUrl, `Prévia: ${r.largura}×${r.altura} px, ${r.kb} KB, ${r.formato}.`);
     } catch (err) {
         ui.imgFile.value = "";
         say(err.message, "err");

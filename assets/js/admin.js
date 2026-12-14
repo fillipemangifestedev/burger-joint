@@ -4,6 +4,7 @@ import { auth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from ".
 import { collection, db, doc, getDoc, getDocs } from "./firebase-config.js";
 import { byOrdem } from "./utils.js";
 import { carregarAdmins } from "./admin/admins.js";
+import { carregarInicio } from "./admin/home.js";
 import { renderizarCategorias } from "./admin/categorias.js";
 import { renderizarConta } from "./admin/conta.js";
 import { carregarLoja } from "./admin/loja.js";
@@ -31,6 +32,7 @@ ctx.recarregar = async function recarregar() {
 const ABAS = {
     produtos: () => { },
     categorias: () => { },
+    inicio: () => carregarInicio(),
     loja: () => carregarLoja(),
     conta: () => renderizarConta(),
     admins: () => carregarAdmins()
