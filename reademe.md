@@ -1,6 +1,6 @@
 # BURGUR
 
-Site da hamburgueria **BURGUR**: página inicial, cardápio que lê os produtos de um banco de dados (Firebase Firestore), **carrinho de compras que envia o pedido pelo WhatsApp** e um painel de administração protegido por login para gerenciar produtos, categorias, dados da loja (WhatsApp e formas de pagamento), a própria conta e outros administradores.
+Site da hamburgueria **BURGUR**: página inicial, cardápio que lê os produtos de um banco de dados (Firebase Firestore), **carrinho de compras que envia o pedido pelo WhatsApp** e um painel de administração protegido por login para gerenciar produtos, categorias, **o conteúdo da página inicial (slides, frases do carrossel e cards)**, dados da loja (WhatsApp e formas de pagamento), a própria conta e outros administradores.
 
 Feito só com HTML, CSS e JavaScript puro. **Não precisa de Node, npm ou instalação nenhuma** para rodar.
 
@@ -39,15 +39,17 @@ burgur/
 │   │   ├── utils.js            funções compartilhadas (preço, slug, DOM seguro, foto)
 │   │   ├── image.js            upload: corta a foto em quadrado e comprime no navegador
 │   │   ├── menu.js             cardápio público
+│   │   ├── home.js             página inicial: troca o conteúdo fixo pelo do banco
 │   │   ├── carrinho.js         regras do carrinho (totais, validação, mensagem do WhatsApp)
 │   │   ├── carrinho-ui.js      tela do carrinho (painel lateral, itens, formulário)
 │   │   ├── admin.js            painel: login, abas e carga dos dados
 │   │   ├── admin/              um arquivo por aba do painel
 │   │   │   ├── produtos.js     cadastro, foto, ativar/desativar, excluir
 │   │   │   ├── categorias.js   criar, renomear, reordenar, ativar/desativar, excluir
+│   │   │   ├── home.js         slides, frases do carrossel e cards de destaque
 │   │   │   ├── loja.js         WhatsApp, formas de pagamento e link de pagamento
 │   │   │   ├── conta.js        trocar o próprio e-mail e senha
-│   │   │   ├── admins.js       listar, adicionar e remover administradores
+│   │   │   ├── admins.js       promover, editar o e-mail e remover administradores
 │   │   │   └── ui.js           mensagens e peças comuns
 │   │   └── seed-data.js        menu inicial (botão "Importar menu inicial")
 │   ├── img/                    imagens do site (logo, vetores e as fotos dos 5 produtos iniciais)
@@ -81,6 +83,7 @@ flowchart LR
     assets_js_carrinho_js["carrinho.js"]
     assets_js_firebase_admin_js["firebase-admin.js"]
     assets_js_firebase_config_js["firebase-config.js"]
+    assets_js_home_js["home.js"]
     assets_js_image_js["image.js"]
     assets_js_menu_js["menu.js"]
     assets_js_seed_data_js["seed-data.js"]
@@ -90,6 +93,7 @@ flowchart LR
     assets_js_admin_admins_js["admin/admins.js"]
     assets_js_admin_categorias_js["admin/categorias.js"]
     assets_js_admin_conta_js["admin/conta.js"]
+    assets_js_admin_home_js["admin/home.js"]
     assets_js_admin_loja_js["admin/loja.js"]
     assets_js_admin_produtos_js["admin/produtos.js"]
     assets_js_admin_ui_js["admin/ui.js"]
@@ -102,15 +106,23 @@ flowchart LR
   subgraph colecao["Firestore (coleções)"]
     col_admins["admins"]
     col_categorias["categorias"]
+    col_slides["slides"]
+    col_destaques["destaques"]
     col_configuracoes["configuracoes"]
     col_produtos["produtos"]
   end
+  index_html -->|carrega| assets_js_home_js
   html_menu_html -->|carrega| assets_js_menu_js
   html_admin_html -->|carrega| assets_js_admin_js
   assets_js_admin_admins_js --> assets_js_firebase_admin_js
   assets_js_admin_admins_js -.->|lê e escreve| col_admins
   assets_js_admin_categorias_js -.->|lê e escreve| col_categorias
   assets_js_admin_conta_js --> assets_js_firebase_admin_js
+  assets_js_admin_home_js --> assets_js_image_js
+  assets_js_admin_home_js --> assets_js_seed_data_js
+  assets_js_admin_home_js -.->|lê e escreve| col_slides
+  assets_js_admin_home_js -.->|lê e escreve| col_destaques
+  assets_js_admin_home_js -.->|lê e escreve| col_configuracoes
   assets_js_admin_loja_js --> assets_js_carrinho_js
   assets_js_admin_loja_js -.->|lê e escreve| col_configuracoes
   assets_js_admin_produtos_js --> assets_js_image_js
@@ -119,6 +131,7 @@ flowchart LR
   assets_js_admin_produtos_js -.->|lê e escreve| col_produtos
   assets_js_admin_js --> assets_js_firebase_admin_js
   assets_js_admin_js --> assets_js_admin_admins_js
+  assets_js_admin_js --> assets_js_admin_home_js
   assets_js_admin_js --> assets_js_admin_categorias_js
   assets_js_admin_js --> assets_js_admin_conta_js
   assets_js_admin_js --> assets_js_admin_loja_js
@@ -128,9 +141,11 @@ flowchart LR
   assets_js_admin_js -.->|lê| col_admins
   assets_js_carrinho_ui_js --> assets_js_carrinho_js
   assets_js_firebase_admin_js --> firebase_auth_js
-  assets_js_firebase_admin_js --> firebase_app_js
   assets_js_firebase_config_js --> firebase_app_js
   assets_js_firebase_config_js --> firebase_firestore_lite_js
+  assets_js_home_js -.->|lê| col_slides
+  assets_js_home_js -.->|lê| col_destaques
+  assets_js_home_js -.->|lê| col_configuracoes
   assets_js_menu_js --> assets_js_carrinho_js
   assets_js_menu_js --> assets_js_carrinho_ui_js
   assets_js_menu_js -.->|lê| col_configuracoes
@@ -207,8 +222,10 @@ sequenceDiagram
 | --- | --- | --- | --- | --- |
 | `produtos` | slug do nome (ex.: `smoky-rings`) | `nome` (até 40), `descricao` (até 160), `precoCentavos`, `categorias` (lista), `imagem`, `ordem`, `ativo`, `destaque`, `criadoEm`, `atualizadoEm` | todos | só admin |
 | `categorias` | ex.: `classicos` | `nome`, `ordem`, `ativo`, `criadoEm` | todos | só admin |
-| `configuracoes` | só o documento `loja` | `whatsapp` (só números, com 55), `pagamentos` (lista), `linkPagamento` (opcional, https), `atualizadoEm` | todos (o cardápio precisa) | só admin |
-| `admins` | UID do usuário | `email`, `criadoEm`, `criadoPor` | o próprio usuário; admins leem a lista | só admin cria e apaga (nunca a si mesmo); ninguém edita |
+| `slides` | gerado (ex.: `slide-lx3k-ab12`) | `imagem`, `ordem`, `criadoEm`, `atualizadoEm` | todos | só admin |
+| `destaques` | gerado | `titulo` (até 40), `descricao` (até 120), `imagem`, `produtoId` (opcional), `ordem`, `ativo`, `criadoEm`, `atualizadoEm` | todos | só admin |
+| `configuracoes` | `loja` e `home` | `loja`: `whatsapp` (só números, com 55), `pagamentos` (lista), `linkPagamento` (opcional, https). `home`: `carrossel` (de 1 a 6 frases) | todos (o site precisa) | só admin |
+| `admins` | UID do usuário | `email`, `criadoEm`, `criadoPor` | o próprio usuário; admins leem a lista | só admin cria, edita (**só o e-mail muda**) e apaga (nunca a si mesmo) |
 
 Detalhes importantes:
 
@@ -283,7 +300,7 @@ Por padrão, qualquer pessoa que conheça a configuração do seu app consegue c
 
 Você continua podendo criar usuários pelo Console (Passo 6). Só os visitantes é que não conseguem mais se cadastrar.
 
-> **Mantenha desligado no dia a dia.** A única situação em que você precisa ligar de novo é para usar **"Criar conta nova"** na aba *Administradores* do painel (seção 5). Ligue, crie o admin e desligue em seguida. As outras opções (usar o Console, ou "Conta já existe") funcionam com a criação desligada.
+> **Deixe sempre desligado.** O painel **não cria contas**: novas contas só nascem pelo Console (Passo 6). O painel apenas dá, edita ou tira o poder de administrador de contas que já existem.
 
 ### Passo 8: dar poder de administrador ao seu usuário
 
@@ -294,7 +311,7 @@ Ter login **não** basta para escrever no banco: o usuário também precisa esta
 3. ID do documento: **cole o UID** que você copiou no Passo 6.
 4. Adicione um campo `email` (tipo *string*) com o seu e-mail e **Salvar**.
 
-Pronto: as regras agora reconhecem você como administrador. Para adicionar outros administradores depois, use a aba **Administradores** do painel (seção 5).
+Pronto: as regras agora reconhecem você como administrador. Para ter mais administradores depois: crie a conta no Console (Passo 6) e dê o poder pela aba **Administradores** do painel (seção 5).
 
 ---
 
@@ -394,16 +411,38 @@ Aqui você define o que o carrinho usa (detalhes na [seção 6](#6-carrinho-pedi
 
 Por segurança, o Firebase exige que a pessoa tenha entrado há pouco tempo. Se aparecer um aviso pedindo isso, saia do painel, entre de novo e repita.
 
+### Aba Página inicial
+
+Controla o que aparece na `index.html`: os **slides**, as **frases do carrossel** e os **cards de destaque**.
+
+> Enquanto você não cadastrar nada aqui, a página inicial continua mostrando o conteúdo fixo que já está no `index.html`. Na primeira vez, clique em **Importar conteúdo atual do site** para trazer esse conteúdo para o painel e poder editá-lo.
+
+**Slides** (a faixa de imagens que corre no topo, sem pausar):
+
+- **Adicionar slides:** escolha uma ou várias fotos de uma vez. Cada uma é cortada em retrato (5:7) e comprimida. Máximo de 12.
+- **◀ ▶:** muda a posição. **Trocar:** troca a foto mantendo a posição. **Remover:** apaga o slide.
+- Se tiver poucos slides, a faixa repete as fotos para continuar preenchendo a tela. Se você remover **todos**, a página volta a mostrar os slides fixos do `index.html`.
+
+**Carrossel de frases** (as letras grandes que correm no meio da página): adicione até 6 frases de até 80 caracteres, remova no × e clique em **Salvar frases**.
+
+**Cards de destaque** (os cards grandes com foto, título, descrição e o link "pedir online"):
+
+- Informe **título** (até 40), **descrição** (até 120), **foto** (cortada em retrato 7:8), **ordem** e se está **ativo**.
+- **Ao clicar em "pedir online":** escolha *Adicionar "[produto]" ao carrinho*, e o visitante cai direto no cardápio **com o produto já no carrinho e o carrinho aberto**; ou *Só abrir o cardápio*.
+- Se desativar todos os cards, a seção some da página.
+
 ### Aba Administradores
 
-Lista quem pode mexer no cardápio. Seu próprio usuário aparece com "(você)" e **não pode ser removido por você mesmo** (isso evita ficar sem admin).
+Lista quem pode mexer no site. Seu próprio usuário aparece com "(você)" e **não pode ser removido por você mesmo** (isso evita ficar sem admin).
 
-- **Enviar link de senha:** manda para o e-mail do admin um link para ele redefinir a senha.
+**O painel não cria contas.** Ele só gerencia o poder de administrador de contas que já existem:
+
+- **Novo administrador:** crie a conta no Console (Authentication → Usuários → Adicionar usuário) e copie o **UID** dela. No painel, informe o e-mail e o UID. Outro jeito de achar o UID: a pessoa entra uma vez no painel e a tela "ainda não é administrador" mostra o UID dela.
+- **Editar:** muda o e-mail que aparece na lista (é só um rótulo, o login continua o mesmo). O UID não muda.
+- **Enviar link de senha:** manda para o e-mail do admin um link para redefinir a senha.
 - **Remover:** tira o poder de admin (a conta continua existindo, mas sem acesso ao painel).
-- **Novo administrador, "Criar conta nova":** informe só o e-mail. O painel cria a conta com uma senha aleatória (que ninguém vê), dá o poder de admin e envia um e-mail para a pessoa **definir a própria senha**. Exige a criação de contas **ligada temporariamente** no Console (Passo 7). Sem isso o painel mostra o passo a passo.
-- **Novo administrador, "Conta já existe":** use quando a conta foi criada no Console. A pessoa entra uma vez no painel, vê a tela "ainda não é administrador" com o UID dela, e te passa o UID. Você cola o UID e o e-mail aqui.
 
-> **Cuidado:** qualquer administrador pode adicionar e remover outros. Dê o acesso só a quem você confia. Se um dia perder o acesso de todos os admins, crie o documento `admins/UID` pelo Console (Passo 8).
+> **Cuidado:** qualquer administrador pode adicionar, editar e remover outros. Dê o acesso só a quem você confia. Se um dia perder o acesso de todos os admins, crie o documento `admins/UID` pelo Console (Passo 8).
 
 ### Cadastro manual pelo Console (alternativa)
 
@@ -421,6 +460,17 @@ Funciona, mas é fácil errar. Em Firestore → Dados → `produtos` → *Adicio
 4. Toca em **Enviar pedido pelo WhatsApp**. O WhatsApp abre com a mensagem pronta; o cliente só precisa tocar em enviar.
 
 O carrinho fica salvo no aparelho do cliente: se ele fechar a página e voltar, os itens continuam. Produtos que você desativar ou excluir saem do carrinho sozinhos. Há limite de 20 unidades por produto e 30 produtos diferentes.
+
+### Links que já abrem o carrinho
+
+O botão "pedir online" dos cards da página inicial usa estes endereços, e você pode usá-los em qualquer lugar (Instagram, WhatsApp, QR code):
+
+| Endereço | O que faz |
+| --- | --- |
+| `html/menu.html?add=smoky-rings` | coloca **1 unidade** do produto no carrinho e abre o carrinho (o texto depois de `add=` é o ID do produto, que aparece na tabela de produtos do painel) |
+| `html/menu.html?carrinho=1` | só abre o carrinho |
+
+O ID é conferido contra os produtos **ativos** do banco; se não existir, o link só abre o cardápio normalmente. Depois de usar, o endereço é limpo, então atualizar a página **não** adiciona outra unidade.
 
 ### O que chega no seu WhatsApp
 
@@ -479,7 +529,10 @@ Essa parte **não está incluída**, porque depende do provedor que você escolh
 | **Ninguém edita nem se apaga** | regras `admins` | trocar o e-mail de um admin às escondidas, ou remover a si mesmo e ficar sem acesso |
 | **Config da loja validada** | `configValida()` nas regras | WhatsApp fora do formato, link de pagamento sem https, lista de pagamentos vazia ou gigante |
 | **Troca de e-mail e senha com senha atual** | `conta.js` | alguém com o painel aberto no seu computador trocar sua senha sem saber a atual |
-| **Admin novo define a própria senha** | `admins.js` | você (ou o painel) saber a senha de outra pessoa |
+| **O painel não cria contas** | `firebase-admin.js` (não existe função de criar usuário) | cadastrar usuários por engano ou abuso; contas novas só pelo Console |
+| **Admin edita só o e-mail de outro admin** | regras `admins` (`adminEditValido`) | trocar `criadoPor` ou outros campos, ou se auto-promover trocando o UID |
+| **Fotos da página inicial validadas** | `image.js` + regras `slides`/`destaques` | SVG, imagem de outro site, foto gigante ou campo extra nos slides e cards |
+| **Link `?add=` conferido** | `menu.js` | alguém forjar um ID para pôr coisa estranha no carrinho: só produtos ativos do banco entram |
 | **Mensagem do WhatsApp higienizada** | `carrinho.js` (`limparTexto`) | cliente digitar quebras de linha ou `*` para forjar linhas como um "Total" falso |
 | **Link de pagamento só https** | `carrinho.js` + regras | `javascript:` ou endereços sem criptografia no botão "Pagar online" |
 | **Dados do cliente não são gravados** | `carrinho-ui.js` | vazamento de nome, telefone e endereço pelo banco |
@@ -494,7 +547,7 @@ Essa parte **não está incluída**, porque depende do provedor que você escolh
 
 ### O que VOCÊ precisa fazer (checklist)
 
-- [ ] **Passo 7 feito:** criação de contas desativada. *Sem isso, qualquer pessoa cria uma conta no seu projeto.* (Mesmo assim ela não escreveria no cardápio, porque não está em `admins`, mas o ideal é fechar a porta.) Se ligou para criar um admin pelo painel, **desligue de novo**.
+- [ ] **Passo 7 feito:** criação de contas desativada. *Sem isso, qualquer pessoa cria uma conta no seu projeto.* (Mesmo assim ela não escreveria no cardápio, porque não está em `admins`, mas o ideal é fechar a porta.) O painel nunca precisa que ela seja ligada.
 - [ ] **Senha forte** no usuário admin e verificação em duas etapas na sua conta Google.
 - [ ] **Restringir a chave de API por site** (abaixo).
 - [ ] **Regras publicadas** e testadas no Playground (Passo 4).
@@ -537,7 +590,8 @@ Observe o painel do App Check por alguns dias **antes** de ativar a *aplicação
 
 - **Os pedidos não passam pelo seu servidor.** Eles saem do navegador direto para o WhatsApp (seção 6). Se um dia gravar pedidos no banco ou cobrar online, **não confie no preço enviado pelo navegador**: recalcule o total no servidor (Cloud Functions).
 - O número de WhatsApp da loja fica visível para quem abre o site (é preciso para o cliente enviar o pedido).
-- Qualquer administrador pode adicionar e remover outros administradores.
+- Qualquer administrador pode adicionar, editar e remover outros administradores.
+- As fotos dos slides e dos cards ficam dentro do Firestore (cerca de 50 a 110 KB cada). A página inicial baixa tudo isso a cada visita: com 12 slides e alguns cards são uns 1 a 2 MB. Se ficar pesado, use menos slides.
 - Quem tiver a senha do admin altera o cardápio. Use senha única e não a compartilhe.
 - As fotos ficam dentro do Firestore (veja [Onde ficam as fotos](#onde-ficam-as-fotos-e-os-limites)). Isso é ótimo para começar de graça, mas não escala para centenas de produtos.
 
@@ -577,9 +631,11 @@ Depois de publicar, **adicione o endereço novo** (`https://SEU-PROJETO.web.app`
 | Botão "Enviar pedido pelo WhatsApp" cinza e aviso "não configurou o WhatsApp" | falta o número na aba Loja | preencha o WhatsApp e salve |
 | Clico em enviar o pedido e aparecem avisos em vermelho | algum dado do cliente está vazio ou fora do formato | corrija o campo indicado (telefone precisa de DDD) |
 | O botão "Pagar online" não aparece | link vazio, sem `https://` ou carrinho vazio | revise o link na aba Loja |
-| Novo admin: "criação de contas está desativada" | Passo 7 ainda ativo | ligue por alguns minutos, crie o admin e desligue; ou use "Conta já existe" |
-| Novo admin: "Esse e-mail já tem uma conta" | a conta já foi criada antes | use "Conta já existe" com o UID da pessoa |
-| O e-mail de senha do novo admin não chegou | caixa de spam, ou e-mail digitado errado | olhe o spam e use "Enviar link de senha" na lista |
+| A página inicial mostra imagens/textos antigos | nada foi cadastrado na aba Página inicial (ou todos os slides foram removidos) | cadastre na aba ou use "Importar conteúdo atual do site" |
+| Durante 1 segundo a página inicial fica "apagada" | ela espera o banco responder para não piscar | é normal; se o banco falhar, o conteúdo fixo aparece em 3 segundos |
+| "pedir online" só abre o cardápio, sem carrinho | o card não tem produto ligado, ou o produto está inativo | edite o card e escolha o produto em "Ao clicar em pedir online" |
+| Importar conteúdo avisa de 2 slides que ficaram de fora | nome de arquivo com caractere especial (como "…") | renomeie o arquivo e envie pelo painel |
+| Novo admin: o painel diz que o UID é inválido | UID copiado incompleto | copie o UID inteiro no Console (Authentication → Usuários) |
 | Trocar e-mail/senha pede para entrar de novo | o Firebase exige login recente | saia do painel, entre e repita |
 | A categoria sumiu do cardápio | ela está **Inativa** na aba Categorias | clique em Inativa para reativar |
 
@@ -590,6 +646,7 @@ Depois de publicar, **adicione o endereço novo** (`https://SEU-PROJETO.web.app`
 - Textos que vêm do banco entram na página **só** com `textContent` (função `el()` em `utils.js`). Nunca use `innerHTML` com dados do banco.
 - Todo valor do campo `imagem` passa por `imagemSrc()` (`utils.js`) antes de virar `<img src>`.
 - As regras do carrinho (totais, validação, texto do WhatsApp) ficam em `carrinho.js`, **sem nada de tela**. A tela fica em `carrinho-ui.js`. Mexa em preço e mensagem no primeiro, em botões e layout no segundo.
+- A página inicial é montada por `home.js`: ele só **substitui** o conteúdo fixo se houver dados no banco. O conteúdo fixo do `index.html` é o plano B.
 - Cada aba do painel tem seu arquivo em `assets/js/admin/`. Para criar uma aba nova: um painel no `admin.html`, um módulo novo e uma linha em `ABAS` no `admin.js`.
 - A versão do SDK do Firebase (`13.4.0`) aparece em `firebase-config.js` (3 vezes) e em `firebase-admin.js` (1 vez). Para atualizar, troque nos 4 lugares.
 - O Firestore usado é o **Lite** (menor e mais rápido de carregar). Se um dia precisar de atualização em tempo real (`onSnapshot`), troque o import por `firebase-firestore.js`.
