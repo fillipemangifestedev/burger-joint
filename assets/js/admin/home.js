@@ -1,8 +1,9 @@
 // ─── ADMIN › PÁGINA INICIAL: slides, frases do carrossel e cards de destaque ──────
-
+// Os dados ficam em: slides/{id}, destaques/{id} e configuracoes/home (frases do carrossel).
+// Enquanto nada for cadastrado aqui, o index.html continua mostrando o conteúdo fixo dele.
 import { collection, db, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc } from "../firebase-config.js";
 import { FORMATOS, processarImagem } from "../image.js";
-import { carrosselInicial, destaquesIniciais, slidesIniciais } from "../seed-data.js";
+import { carrosselInicial, destaquesIniciais, slidesIniciais, textosIniciais } from "../seed-data.js";
 import { el, imagemSrc } from "../utils.js";
 import { $, botaoMini, ctx, friendly, say } from "./ui.js";
 
@@ -18,13 +19,18 @@ const ui = {
     dForm: $("destaque-form"), dTitulo: $("destaque-form-title"), dNome: $("destaque-titulo"), dDesc: $("destaque-descricao"),
     dFile: $("destaque-file"), dPreview: $("destaque-preview"), dInfo: $("destaque-info"), dProduto: $("destaque-produto"),
     dOrdem: $("destaque-ordem"), dAtivo: $("destaque-ativo"), dSalvar: $("destaque-save-btn"), dCancelar: $("destaque-cancel-btn"),
-    dBody: $("destaques-body")
+    dBody: $("destaques-body"),
+    tForm: $("textos-form"), tAbertura: $("texto-abertura"), tCtaTitulo: $("texto-cta-titulo"), tCtaTexto: $("texto-cta-texto"),
+    tPedido: $("texto-pedido"), tSalvar: $("textos-save-btn"), tRestaurar: $("textos-reset-btn"),
+    lForm: $("local-form"), lPreview: $("local-preview"), lFile: $("local-file"), lInfo: $("local-info"), lAlt: $("local-alt"),
+    lSalvar: $("local-save-btn"), lRemover: $("local-remove-btn")
 };
 
 let slides = [], destaques = [], frases = [];
 let carregada = false;
 let trocandoSlideId = null;
 const form = { editandoId: null, imagem: null };
+const local = { imagem: null, existe: false };
 const DICA_DESTAQUE = "JPG, PNG ou WebP. A foto é cortada em retrato (7:8) e reduzida automaticamente.";
 
 /* ---------- carga ---------- */
@@ -39,10 +45,26 @@ async function lerFrases() {
     frases = snap.exists() && Array.isArray(snap.data().carrossel) ? [...snap.data().carrossel] : [];
 }
 
+async function lerTextos() {
+    const snap = await getDoc(doc(db, "configuracoes", "textos"));
+    preencherTextos(snap.exists() ? snap.data() : textosIniciais);
+}
+
+async function lerLocal() {
+    const snap = await getDoc(doc(db, "configuracoes", "local"));
+    local.existe = snap.exists();
+    local.imagem = snap.exists() ? snap.data().imagem : null;
+    ui.lAlt.value = snap.exists() ? snap.data().alt ?? "" : "";
+    mostrarLocal(local.imagem, local.existe
+        ? "Foto atual do site. Escolha outro arquivo só se quiser trocar."
+        : "Nenhuma foto cadastrada: o site usa a foto fixa do index.html. JPG, PNG ou WebP, cortada em panorâmica.");
+}
+
+/** Lê tudo do banco na primeira vez que a aba abre (depois só as listas, para não apagar o que está sendo digitado). */
 export async function carregarInicio() {
     try {
         await lerListas();
-        if (!carregada) await lerFrases();
+        if (!carregada) { await lerFrases(); await lerTextos(); await lerLocal(); }
         carregada = true;
         renderizar();
     } catch (err) {
@@ -176,7 +198,7 @@ ui.slidesLista.addEventListener("click", async (e) => {
         } else {
             const j = btn.dataset.acao === "esquerda" ? i - 1 : i + 1;
             if (j < 0 || j >= slides.length) return;
-
+            // troca a posição dos dois vizinhos (reescreve as ordens como 0, 1, 2... para nunca empatar)
             const nova = slides.map((s) => s.id);
             [nova[i], nova[j]] = [nova[j], nova[i]];
             for (const [ordem, id] of nova.entries()) {
@@ -307,7 +329,7 @@ ui.dForm.addEventListener("submit", async (e) => {
     ui.dSalvar.disabled = true;
     try {
         if (form.editandoId) {
-
+            // sem merge: se o produto ligado foi desmarcado, o campo produtoId some do documento
             const atual = destaques.find((x) => x.id === form.editandoId);
             await setDoc(doc(db, "destaques", form.editandoId), { ...dados, criadoEm: atual.criadoEm ?? serverTimestamp(), atualizadoEm: serverTimestamp() });
             say(`Card "${titulo}" atualizado.`, "ok");
@@ -322,5 +344,100 @@ ui.dForm.addEventListener("submit", async (e) => {
         say(friendly(err), "err");
     } finally {
         ui.dSalvar.disabled = false;
+    }
+});
+
+/* ---------- textos das seções ---------- */
+function preencherTextos(x) {
+    ui.tAbertura.value = x.abertura;
+    ui.tCtaTitulo.value = x.ctaTitulo.join("\n");
+    ui.tCtaTexto.value = x.ctaTexto;
+    ui.tPedido.value = x.pedidoTitulo;
+}
+
+ui.tRestaurar.addEventListener("click", () => {
+    preencherTextos(textosIniciais);
+    say("Campos preenchidos com os textos originais. Clique em Salvar textos para aplicar.", "info");
+});
+
+ui.tForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const abertura = ui.tAbertura.value.replace(/\s+/g, " ").trim();
+    const ctaTitulo = ui.tCtaTitulo.value.split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+    const ctaTexto = ui.tCtaTexto.value.replace(/\s+/g, " ").trim();
+    const pedidoTitulo = ui.tPedido.value.replace(/\s+/g, " ").trim();
+
+    if (!abertura || abertura.length > 120) return say("O título principal precisa ter de 1 a 120 caracteres.", "err");
+    if (ctaTitulo.length === 0 || ctaTitulo.length > 4) return say("O título da chamada precisa ter de 1 a 4 linhas.", "err");
+    if (ctaTitulo.some((l) => l.length > 20)) return say("Cada linha do título da chamada pode ter até 20 caracteres.", "err");
+    if (!ctaTexto || ctaTexto.length > 500) return say("O parágrafo da chamada precisa ter de 1 a 500 caracteres.", "err");
+    if (!pedidoTitulo || pedidoTitulo.length > 80) return say("O título de \"peça online\" precisa ter de 1 a 80 caracteres.", "err");
+
+    ui.tSalvar.disabled = true;
+    try {
+        await setDoc(doc(db, "configuracoes", "textos"), { abertura, ctaTitulo, ctaTexto, pedidoTitulo, atualizadoEm: serverTimestamp() });
+        say("Textos salvos. A página inicial já usa os novos textos.", "ok");
+    } catch (err) {
+        console.error(err);
+        say(friendly(err), "err");
+    } finally {
+        ui.tSalvar.disabled = false;
+    }
+});
+
+/* ---------- foto do local ---------- */
+function mostrarLocal(valor, info) {
+    ui.lPreview.hidden = !valor;
+    if (valor) ui.lPreview.src = imagemSrc(valor);
+    ui.lInfo.textContent = info;
+    ui.lRemover.hidden = !local.existe;
+}
+
+ui.lFile.addEventListener("change", async () => {
+    const arquivo = ui.lFile.files[0];
+    if (!arquivo) return;
+    ui.lSalvar.disabled = true;
+    try {
+        const r = await processarImagem(arquivo, FORMATOS.local);
+        local.imagem = r.dataUrl;
+        mostrarLocal(r.dataUrl, `Prévia: ${r.largura}×${r.altura} px, ${r.kb} KB, ${r.formato}. Clique em Salvar foto para aplicar.`);
+    } catch (err) {
+        ui.lFile.value = "";
+        say(err.message, "err");
+    } finally {
+        ui.lSalvar.disabled = false;
+    }
+});
+
+ui.lForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const alt = ui.lAlt.value.trim();
+    if (!local.imagem) return say("Escolha a foto do local.", "err");
+    if (alt.length > 120) return say("A descrição da foto pode ter até 120 caracteres.", "err");
+    ui.lSalvar.disabled = true;
+    try {
+        await setDoc(doc(db, "configuracoes", "local"), { imagem: local.imagem, ...(alt ? { alt } : {}), atualizadoEm: serverTimestamp() });
+        local.existe = true;
+        ui.lFile.value = "";
+        mostrarLocal(local.imagem, "Foto salva. A página inicial já usa essa foto.");
+        say("Foto do local salva.", "ok");
+    } catch (err) {
+        console.error(err);
+        say(friendly(err), "err");
+    } finally {
+        ui.lSalvar.disabled = false;
+    }
+});
+
+ui.lRemover.addEventListener("click", async () => {
+    if (!confirm("Voltar para a foto original do index.html?")) return;
+    try {
+        await deleteDoc(doc(db, "configuracoes", "local"));
+        local.existe = false; local.imagem = null; ui.lAlt.value = ""; ui.lFile.value = "";
+        mostrarLocal(null, "Nenhuma foto cadastrada: o site usa a foto fixa do index.html.");
+        say("O site voltou a usar a foto original.", "ok");
+    } catch (err) {
+        console.error(err);
+        say(friendly(err), "err");
     }
 });

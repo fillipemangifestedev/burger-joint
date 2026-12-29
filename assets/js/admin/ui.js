@@ -3,9 +3,11 @@ import { el } from "../utils.js";
 
 export const $ = (id) => document.getElementById(id);
 
+/** Estado do painel. Os módulos leem daqui; admin.js preenche. */
 export const ctx = {
     state: { categorias: [], produtos: [], uid: null, email: null },
-    recarregar: async () => { }
+    cadastrando: false,           // true durante o "Primeiro acesso": o painel ignora o login automático do cadastro
+    recarregar: async () => { }   // admin.js troca por quem busca categorias e produtos
 };
 
 /** Mensagem no rodapé do painel. tipo: "ok" | "err" | "info". */
@@ -24,7 +26,10 @@ const ERROS = {
     "auth/email-already-in-use": "Esse e-mail já tem uma conta.",
     "auth/weak-password": "Senha fraca demais. Use pelo menos 12 caracteres.",
     "auth/user-not-found": "Não existe conta com esse e-mail.",
-    "auth/operation-not-allowed": "Essa operação não está ativada no Firebase (Authentication → Método de login)."
+    "auth/operation-not-allowed": "Essa operação não está ativada no Firebase (Authentication → Método de login).",
+    "auth/admin-restricted-operation":
+        "O cadastro de contas novas está desligado no Firebase. Peça a quem administra o site para ligar a criação de contas " +
+        "(Authentication → Configurações → Ações do usuário) enquanto você faz o primeiro acesso."
 };
 
 export const friendly = (e) => ERROS[e.code] || `Erro inesperado: ${e.code || e.message}`;

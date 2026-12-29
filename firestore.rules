@@ -2,11 +2,15 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Admin = existe um documento admins/{uid do usuário}. Esse documento só pode ser
+    // criado manualmente no Console do Firebase (nenhum cliente consegue escrever lá).
     function isAdmin() {
       return request.auth != null
           && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
+    // Formato obrigatório de um produto (vale até para o admin: protege de erro e de
+    // uma conta de admin comprometida gravando lixo).
     function produtoValido() {
       let d = request.resource.data;
       return d.keys().hasOnly(['nome', 'descricao', 'precoCentavos', 'categorias', 'imagem',
@@ -23,6 +27,9 @@ service cloud.firestore {
           && (!('destaque' in d) || d.destaque is bool);
     }
 
+    // Foto: caminho dentro de assets/img/ (produtos antigos) OU foto enviada pelo painel,
+    // guardada como texto (data URL webp/jpeg). O tamanho é limitado ANTES de qualquer
+    // regex, para a regra nunca processar um texto gigante.
     function imagemValida(img) {
       return img is string
           && img.size() <= 200000
@@ -37,9 +44,114 @@ service cloud.firestore {
       return d.keys().hasOnly(['nome', 'ordem', 'ativo', 'criadoEm', 'atualizadoEm'])
           && d.keys().hasAll(['nome', 'ordem'])
           && d.nome is string && d.nome.size() > 0 && d.nome.size() <= 40
-          && d.ordem is int;
+          && d.ordem is int
+          && (!('ativo' in d) || d.ativo is bool);
     }
 
+    // Configurações da loja (WhatsApp, formas de pagamento, link de pagamento online).
+    function configValida() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['whatsapp', 'pagamentos', 'linkPagamento', 'atualizadoEm'])
+          && d.keys().hasAll(['whatsapp', 'pagamentos'])
+          && d.whatsapp is string && d.whatsapp.matches('^[0-9]{10,15}$')
+          && d.pagamentos is list && d.pagamentos.size() > 0 && d.pagamentos.size() <= 8
+          && (!('linkPagamento' in d)
+              || (d.linkPagamento is string && d.linkPagamento.size() <= 500
+                  && d.linkPagamento.matches('^https://[^ ]+$')));
+    }
+
+    // Slides da página inicial: foto + posição.
+    function slideValido() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['imagem', 'ordem', 'criadoEm', 'atualizadoEm'])
+          && d.keys().hasAll(['imagem', 'ordem'])
+          && imagemValida(d.imagem)
+          && d.ordem is int && d.ordem >= 0 && d.ordem <= 999;
+    }
+
+    // Cards de destaque da página inicial (foto, título, descrição e produto ligado ao link).
+    function destaqueValido() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['titulo', 'descricao', 'imagem', 'produtoId', 'ordem', 'ativo', 'criadoEm', 'atualizadoEm'])
+          && d.keys().hasAll(['titulo', 'descricao', 'imagem', 'ordem', 'ativo'])
+          && d.titulo is string && d.titulo.size() > 0 && d.titulo.size() <= 40
+          && d.descricao is string && d.descricao.size() <= 120
+          && imagemValida(d.imagem)
+          && (!('produtoId' in d) || (d.produtoId is string && d.produtoId.size() <= 60))
+          && d.ordem is int && d.ordem >= 0 && d.ordem <= 999
+          && d.ativo is bool;
+    }
+
+    // Textos da página inicial (frases do carrossel).
+    function homeValida() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['carrossel', 'atualizadoEm'])
+          && d.keys().hasAll(['carrossel'])
+          && d.carrossel is list && d.carrossel.size() > 0 && d.carrossel.size() <= 6;
+    }
+
+    // Convite de administrador: criado por um admin, vale por até 7 dias e é identificado pelo
+    // próprio e-mail (em minúsculas) usado como ID do documento.
+    function conviteValido(emailKey) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['email', 'criadoPor', 'criadoEm', 'expiraEm'])
+          && d.keys().hasAll(['email', 'criadoPor', 'criadoEm', 'expiraEm'])
+          && d.email is string && d.email.size() >= 5 && d.email.size() <= 120
+          && d.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+          && d.email.lower() == emailKey
+          && d.criadoPor == request.auth.uid
+          && d.expiraEm is timestamp
+          && d.expiraEm > request.time
+          && d.expiraEm < request.time + duration.value(8, 'd');
+    }
+
+    // Aceitar o convite: a PRÓPRIA pessoa cria admins/<uid dela>, desde que
+    //  - o e-mail dela esteja VERIFICADO (só quem é dono da caixa de e-mail consegue verificar);
+    //  - exista um convite não vencido para esse e-mail;
+    //  - o documento repita o e-mail e o criadoPor do convite (nada inventado).
+    function adminPorConvite(uid) {
+      let d = request.resource.data;
+      let convite = get(/databases/$(database)/documents/convites/$(request.auth.token.email.lower())).data;
+      return request.auth != null
+          && request.auth.uid == uid
+          && request.auth.token.email_verified == true
+          && exists(/databases/$(database)/documents/convites/$(request.auth.token.email.lower()))
+          && d.keys().hasOnly(['email', 'criadoEm', 'criadoPor'])
+          && d.keys().hasAll(['email', 'criadoEm', 'criadoPor'])
+          && d.email == request.auth.token.email.lower()
+          && d.criadoPor == convite.criadoPor
+          && request.time < convite.expiraEm;
+    }
+
+    // Textos editáveis da página inicial (títulos e parágrafo das seções).
+    function textosValidos() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['abertura', 'ctaTitulo', 'ctaTexto', 'pedidoTitulo', 'atualizadoEm'])
+          && d.keys().hasAll(['abertura', 'ctaTitulo', 'ctaTexto', 'pedidoTitulo'])
+          && d.abertura is string && d.abertura.size() > 0 && d.abertura.size() <= 120
+          && d.ctaTitulo is list && d.ctaTitulo.size() > 0 && d.ctaTitulo.size() <= 4
+          && d.ctaTexto is string && d.ctaTexto.size() > 0 && d.ctaTexto.size() <= 500
+          && d.pedidoTitulo is string && d.pedidoTitulo.size() > 0 && d.pedidoTitulo.size() <= 80;
+    }
+
+    // Foto da seção "local" da página inicial.
+    function localValido() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['imagem', 'alt', 'atualizadoEm'])
+          && d.keys().hasAll(['imagem'])
+          && imagemValida(d.imagem)
+          && (!('alt' in d) || (d.alt is string && d.alt.size() <= 120));
+    }
+
+    // Editar um administrador: só o e-mail (rótulo) pode mudar.
+    function adminEditValido() {
+      let d = request.resource.data;
+      return d.diff(resource.data).affectedKeys().hasOnly(['email', 'atualizadoEm'])
+          && d.email is string && d.email.size() >= 5 && d.email.size() <= 120
+          && d.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$');
+    }
+
+    // Menu público: qualquer visitante lê; só admin cria, edita ou apaga.
     match /produtos/{id} {
       allow read: if true;
       allow create, update: if isAdmin() && produtoValido();
@@ -52,9 +164,69 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    match /admins/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow write: if false;
+    // Página inicial: slides e cards de destaque (leitura pública; só admin escreve).
+    match /slides/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin() && slideValido();
+      allow delete: if isAdmin();
     }
+
+    match /destaques/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin() && destaqueValido();
+      allow delete: if isAdmin();
+    }
+
+    match /configuracoes/home {
+      allow read: if true;
+      allow create, update: if isAdmin() && homeValida();
+      allow delete: if false;
+    }
+
+    match /configuracoes/textos {
+      allow read: if true;
+      allow create, update: if isAdmin() && textosValidos();
+      allow delete: if false;
+    }
+
+    match /configuracoes/local {
+      allow read: if true;
+      allow create, update: if isAdmin() && localValido();
+      allow delete: if isAdmin();
+    }
+
+    // Configurações da loja: o cardápio lê (público); só admin grava; ninguém apaga.
+    match /configuracoes/loja {
+      allow read: if true;
+      allow create, update: if isAdmin() && configValida();
+      allow delete: if false;
+    }
+
+    // Convites de administrador (o ID é o e-mail em minúsculas):
+    //  - admin cria e cancela;
+    //  - o convidado só lê o próprio convite, e só com o e-mail verificado.
+    match /convites/{emailKey} {
+      allow read: if isAdmin()
+                  || (request.auth != null
+                      && request.auth.token.email_verified == true
+                      && request.auth.token.email.lower() == emailKey);
+      allow create: if isAdmin() && conviteValido(emailKey);
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // Lista de admins:
+    //  - cada usuário lê o próprio documento (é assim que o painel descobre se ele é admin);
+    //  - admins leem a lista inteira;
+    //  - ninguém cria admin "à mão" pelo site: só aceitando um convite (adminPorConvite);
+    //  - admin edita só o e-mail (rótulo) e apaga os outros, mas não a si mesmo.
+    match /admins/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create: if adminPorConvite(uid);
+      allow update: if isAdmin() && adminEditValido();
+      allow delete: if isAdmin() && request.auth.uid != uid;
+    }
+
+    // Todo o resto (coleções não listadas acima) fica bloqueado por padrão.
   }
 }
