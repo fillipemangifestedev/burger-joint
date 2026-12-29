@@ -1472,13 +1472,21 @@ body.no-scroll {
 /* ========================================= */
 .slide-img,
 .example,
-.carousel {
+.carousel,
+.opening-text,
+.cta,
+.local-img,
+.online-order {
     transition: opacity 0.35s ease;
 }
 
 .home-loading .slide-img,
 .home-loading .example,
-.home-loading .carousel {
+.home-loading .carousel,
+.home-loading .opening-text,
+.home-loading .cta,
+.home-loading .local-img,
+.home-loading .online-order {
     opacity: 0;
 
     animation: home-reveal 0.35s ease 3s forwards;
@@ -1488,4 +1496,12 @@ body.no-scroll {
     to {
         opacity: 1;
     }
+}
+
+/* títulos editáveis no painel: uma palavra enorme quebra em vez de estourar a largura da tela */
+.opening-text h1,
+.cta-main h2,
+.cta-secondary h5,
+.online-text h2 {
+    overflow-wrap: anywhere;
 }

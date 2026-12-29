@@ -293,6 +293,13 @@ input[type="file"]::file-selector-button {
     background: #d1ef53;
 
     cursor: pointer;
+
+    transition: background-color 0.3s ease-in-out;
+}
+
+/* o mesmo :hover dos outros botões */
+input[type="file"]::file-selector-button:hover {
+    background-color: #f2a33a;
 }
 
 small {
@@ -540,4 +547,42 @@ select {
     color: #eee;
 
     background: #1a1a1a;
+}
+
+/* botão com cara de link (ex.: "Esqueci minha senha") */
+button.link {
+    align-self: flex-start;
+
+    padding: 4px 0;
+
+    font-size: .85rem;
+    font-weight: 600;
+    text-decoration: underline;
+
+    color: #d1ef53;
+
+    background: none;
+}
+
+button.link:hover:not(:disabled) {
+    color: #f2a33a;
+
+    background: none;
+}
+
+#login-box button.secundario {
+    margin-top: 12px;
+}
+
+#cadastro-box {
+    margin-top: 16px;
+    padding-top: 16px;
+
+    border-top: 1px solid #333;
+}
+
+/* foto do local: panorâmica */
+#local-preview {
+    width: 268px;
+    height: 101px;
 }

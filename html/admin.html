@@ -38,9 +38,35 @@
                 <input type="password" id="senha-input" autocomplete="current-password" required>
 
                 <button type="submit">Entrar</button>
+                <button type="button" id="esqueci-senha" class="link">Esqueci minha senha</button>
 
                 <p id="login-error" class="err" role="alert" hidden></p>
             </form>
+
+            <button type="button" id="abrir-cadastro" class="secundario">Primeiro acesso (fui convidado)</button>
+
+            <div id="cadastro-box" hidden>
+                <h2>Primeiro acesso</h2>
+                <p>Use o <strong>mesmo e-mail</strong> em que você recebeu o convite. Vamos enviar um link para
+                    confirmar esse e-mail:
+                    sem a confirmação o acesso não é liberado.</p>
+
+                <form id="cadastro-form">
+                    <label for="cadastro-email">E-mail do convite</label>
+                    <input type="email" id="cadastro-email" autocomplete="email" required>
+
+                    <label for="cadastro-senha">Crie uma senha (mínimo 12 caracteres)</label>
+                    <input type="password" id="cadastro-senha" autocomplete="new-password" minlength="12" required>
+
+                    <label for="cadastro-confirma">Repita a senha</label>
+                    <input type="password" id="cadastro-confirma" autocomplete="new-password" minlength="12" required>
+
+                    <div class="row">
+                        <button type="submit" id="cadastro-btn">Criar minha conta</button>
+                        <button type="button" id="fechar-cadastro" class="secundario">Voltar</button>
+                    </div>
+                </form>
+            </div>
         </section>
 
         <!-- painel (depois do login) -->
@@ -53,11 +79,10 @@
             <!-- logado, mas ainda não é admin -->
             <div id="not-admin" class="card" hidden>
                 <h2>Este usuário ainda não é administrador</h2>
-                <p>No Console do Firebase, abra <strong>Firestore Database</strong>, crie a coleção
-                    <code>admins</code> e um documento com o ID abaixo (qualquer campo, por exemplo
-                    <code>email</code>). Depois atualize esta página.
-                </p>
-                <p>Seu UID: <code id="uid"></code></p>
+                <p id="not-admin-msg"></p>
+                <button type="button" id="reenviar-verificacao" class="secundario" hidden>Reenviar e-mail de
+                    confirmação</button>
+                <small>Seu UID (só para suporte): <code id="uid"></code></small>
             </div>
 
             <!-- área do administrador -->
@@ -286,6 +311,56 @@
                             </table>
                         </div>
                     </div>
+
+                    <form id="textos-form" class="card">
+                        <h2>Textos da página</h2>
+                        <p>Os títulos e o parágrafo das seções "abertura", "chamada" e "peça online" da página inicial.
+                        </p>
+
+                        <label for="texto-abertura">Título principal (no topo da página)</label>
+                        <textarea id="texto-abertura" rows="2" maxlength="120" required></textarea>
+
+                        <label for="texto-cta-titulo">Título da chamada (uma linha por linha, até 4 linhas)</label>
+                        <textarea id="texto-cta-titulo" rows="4" maxlength="100" required></textarea>
+                        <small>Cada linha do campo vira uma linha do título (até 20 caracteres por linha). As linhas do
+                            meio aparecem maiores.</small>
+
+                        <label for="texto-cta-texto">Parágrafo da chamada</label>
+                        <textarea id="texto-cta-texto" rows="4" maxlength="500" required></textarea>
+
+                        <label for="texto-pedido">Título da seção "peça online"</label>
+                        <textarea id="texto-pedido" rows="2" maxlength="80" required></textarea>
+
+                        <div class="row">
+                            <button type="submit" id="textos-save-btn">Salvar textos</button>
+                            <button type="button" id="textos-reset-btn" class="secundario">Preencher com os textos
+                                originais</button>
+                        </div>
+                    </form>
+
+                    <form id="local-form" class="card">
+                        <h2>Foto do local</h2>
+                        <p>A foto grande com borda que aparece antes de "peça online". É cortada em formato panorâmico
+                            (1340×503).</p>
+
+                        <div class="upload">
+                            <img id="local-preview" alt="Prévia da foto do local" width="268" height="101" hidden>
+                            <div>
+                                <input type="file" id="local-file" accept="image/jpeg,image/png,image/webp">
+                                <small id="local-info"></small>
+                            </div>
+                        </div>
+
+                        <label for="local-alt">Descrição da foto (para leitores de tela)</label>
+                        <input type="text" id="local-alt" maxlength="120"
+                            placeholder="Ex.: Clientes sentados no balcão da hamburgueria">
+
+                        <div class="row">
+                            <button type="submit" id="local-save-btn">Salvar foto</button>
+                            <button type="button" id="local-remove-btn" class="secundario" hidden>Voltar para a foto
+                                original do site</button>
+                        </div>
+                    </form>
                 </section>
 
                 <!-- ===== aba: loja (pedidos e pagamento) ===== -->
@@ -381,27 +456,50 @@
                         </div>
                     </div>
 
-                    <form id="admin-form" class="card">
-                        <h2 id="admin-form-title">Novo administrador</h2>
-                        <p>Dá o poder de administrador a uma conta que <strong>já existe</strong>. O painel não cria
-                            contas:
-                            novas contas só podem ser criadas no Console do Firebase (Authentication → Usuários).</p>
+                    <form id="admin-edit-form" class="card" hidden>
+                        <h2 id="admin-edit-title">Editando</h2>
 
-                        <label for="admin-email">E-mail da conta</label>
-                        <input type="email" id="admin-email" autocomplete="off" required>
-
-                        <label for="admin-uid">UID da conta</label>
-                        <input type="text" id="admin-uid" autocomplete="off" maxlength="128" required>
-                        <small>Onde achar o UID: Console → Authentication → Usuários (coluna "UID do usuário"). Ou peça
-                            para a pessoa
-                            entrar neste painel: a tela "ainda não é administrador" mostra o UID dela.</small>
+                        <label for="admin-edit-email">E-mail mostrado na lista</label>
+                        <input type="email" id="admin-edit-email" autocomplete="off" required>
+                        <small>É só o rótulo da lista. O login da pessoa continua o mesmo.</small>
 
                         <div class="row">
-                            <button type="submit" id="admin-save-btn">Adicionar administrador</button>
-                            <button type="button" id="admin-cancel-btn" class="secundario" hidden>Cancelar
-                                edição</button>
+                            <button type="submit" id="admin-edit-save-btn">Salvar alteração</button>
+                            <button type="button" id="admin-edit-cancel-btn" class="secundario">Cancelar</button>
                         </div>
                     </form>
+
+                    <form id="admin-form" class="card">
+                        <h2>Convidar administrador</h2>
+                        <p>Digite o e-mail da pessoa. Ela se cadastra sozinha (ou entra, se já tem conta), confirma o
+                            e-mail e vira
+                            administradora, <strong>sem ninguém precisar abrir o Console do Firebase</strong>. O convite
+                            vale por 7 dias.</p>
+
+                        <label for="admin-email">E-mail da pessoa</label>
+                        <input type="email" id="admin-email" autocomplete="off" required>
+
+                        <div class="row">
+                            <button type="submit" id="admin-save-btn">Criar convite</button>
+                        </div>
+                    </form>
+
+                    <div class="card">
+                        <h2>Convites pendentes</h2>
+
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>E-mail</th>
+                                        <th>Validade</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="convites-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
                 </section>
             </div>
         </section>
