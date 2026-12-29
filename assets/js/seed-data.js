@@ -1,4 +1,6 @@
 // ─── MENU INICIAL (usado pelo botão "Importar menu inicial" do painel admin) ──────
+// Preço em CENTAVOS (inteiro) para nunca haver erro de arredondamento em somas.
+// Imagem relativa à RAIZ do site; o menu.js resolve o caminho.
 
 export const categorias = [
     { id: "classicos", nome: "Clássicos", ordem: 1 },
@@ -39,7 +41,9 @@ export const produtos = [
 ];
 
 // ─── CONTEÚDO INICIAL DA PÁGINA INICIAL (botão "Importar conteúdo atual do site") ──
-
+// São as imagens e os textos que já estavam fixos no index.html. Nomes de arquivo com
+// caracteres especiais (como "…") não passam nas regras do banco: renomeie o arquivo e
+// envie pelo painel.
 export const slidesIniciais = [
     "Burger_combo_and_fries_sharing_0bc780fe.png",
     "Burger_combo_with_fries_a68c8264.png",
@@ -62,3 +66,11 @@ export const destaquesIniciais = [
 ];
 
 export const carrosselInicial = ["“o melhor hambúrguer que eu já comi”"];
+
+// Textos que já estavam fixos no index.html (usados para preencher o formulário da aba Página inicial).
+export const textosIniciais = {
+    abertura: "A LANCHONETE DE HAMBÚRGUER ORGÂNICO FAVORITA DE NOVA YORK",
+    ctaTitulo: ["o hambúrguer", "acima de", "todos os", "hambúrgueres"],
+    ctaTexto: "Lorem ipsum dolor, sit amet consectetur adipisicing elit. Nam, cupiditate voluptatum aliquam ab consectetur eum delectus corporis in maxime quis velit explicabo iste dolor deserunt, sint dolorum tenetur. Nostrum, omnis!",
+    pedidoTitulo: "peça online ou venha nos visitar hoje"
+};
